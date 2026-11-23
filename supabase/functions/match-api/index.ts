@@ -1,5 +1,6 @@
 import { niveauDeLaForce } from '../../../src/botOpponents.ts'
-import { canUseHint, canUseReroll, hintCandidatesForRequest, indicesUtilises } from '../../../src/gameRules.ts'
+import { canUseHint, canUseReroll, hintCandidatesForRequest, indicesUtilises, tourOuvert } from '../../../src/gameRules.ts'
+import { couperLaLecture, estUnGeste, versionConnue } from './lectureCoupee.ts'
 import { fnv1a } from '../../../src/hachage.ts'
 import { requiredAndroidUpdate } from '../_shared/clientVersion.ts'
 import { dailyGridIdFor, parisDateKey } from '../_shared/dailyCalendar.ts'
@@ -852,7 +853,8 @@ Deno.serve(async request => {
     const mutatesMatch = action === 'turn' || action === 'hint' || action === 'reroll' || action === 'forfeit'
     // En chaîne, celui qui attend ne suit pas chaque écriture et n'a pas besoin de ce
     // garde-fou : un abandon, un « Passer » valent quelle que soit la dernière lettre vue.
-    if (mutatesMatch && !row.state.chaine && typeof body.knownUpdatedAt === 'string' && body.knownUpdatedAt !== row.updated_at) {
+    // Une version d'avant la coupure de la lecture vaut encore (lectureCoupee.ts, 23/11/2026).
+    if (mutatesMatch && !row.state.chaine && typeof body.knownUpdatedAt === 'string' && !versionConnue(row, user.id, body.knownUpdatedAt)) {
       return matchConflictResponse(admin, row, user.id, grid, json)
     }
     if (row.status !== 'active') return json(200, { match: await view(admin, row, user.id, grid) })
@@ -909,7 +911,25 @@ Deno.serve(async request => {
       return json(200, { match: await view(admin, row, user.id, grid) })
     }
     if (row.current_player_id !== user.id) return json(409, { error: 'Ce n’est pas ton tour.', match: await view(admin, row, user.id, grid) })
-    if (Date.now() < new Date(row.turn_started_at).getTime()) return json(409, { error: 'Le tour n’a pas encore commencé.' })
+    // Pendant la lecture du premier tour, le joueur dont c'est le tour peut déjà jouer (gameRules.ts, 23/11/2026).
+    if (!tourOuvert(Date.now(), new Date(row.turn_started_at).getTime(), { pace: row.pace, turnNumber: row.turn_number })) return json(409, { error: 'Le tour n’a pas encore commencé.' })
+    // LE PREMIER GESTE COUPE LA LECTURE (lectureCoupee.ts) : `commencer`, que l'écran envoie à
+    // la première lettre posée, et tout indice, mélange ou validation arrivé pendant la lecture.
+    // Pour ces derniers, la coupure part en base avec l'action elle-même. L'envoi automatique
+    // de fin de tour n'est pas un geste.
+    const lectureCoupee = estUnGeste(action, body.automatic === true) && couperLaLecture(row, user.id, Date.now())
+    if (action === 'commencer') {
+      if (lectureCoupee) {
+        try {
+          row = await persist(admin, row)
+        } catch (erreur) {
+          if (!(erreur instanceof MatchStateConflictError)) throw erreur
+          row = erreur.latest
+          if (couperLaLecture(row, user.id, Date.now())) row = await persist(admin, row)
+        }
+      }
+      return json(200, { match: await view(admin, row, user.id, grid) })
+    }
 
     if (action === 'hint' && row.state.calme) {
       if (!poserUnIndiceAuCalme(row, grid, user.id)) return json(409, { error: 'Aucun indice disponible.' })

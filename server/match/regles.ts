@@ -22,6 +22,7 @@
 import { botTurnDelayMs } from '../../supabase/functions/match-api/botDelay.ts'
 import { avancerChaineDuBot, jugerLettre, poserUnIndiceAuCalme, reponseDeLettre, type DemandeDeLettre } from '../../supabase/functions/match-api/matchChaine.ts'
 import { brouillonRecevable, lettresDuBrouillon } from '../../supabase/functions/match-api/matchDrafts.ts'
+import { couperLaLecture } from '../../supabase/functions/match-api/lectureCoupee.ts'
 import { ensureFinalSprintRacks, ensureSharedLetterBag, neededLetters, publicGrid, refill, ruleGrid } from '../../supabase/functions/match-api/matchGrid.ts'
 import type { MatchRow } from '../../supabase/functions/match-api/matchModel.ts'
 import { initialMatchState } from '../../supabase/functions/match-api/matchSetup.ts'
@@ -180,9 +181,20 @@ export function terminer(match: StoredMatch, winnerId: string | null, reason: No
   match.resultFeedbackBy ??= []
 }
 
-/** Seule une partie automatique encore à la lecture cède la place : `private.partie_auto_en_lecture`. */
+/**
+ * Seule une partie automatique encore à la lecture cède la place : `private.partie_auto_en_lecture`.
+ * Le premier geste du joueur coupe la lecture (`couperLaLectureLocale`) : la partie est
+ * alors lancée, et ne cède plus.
+ */
 export function partieAutoEnLecture(match: StoredMatch, now: number): boolean {
   return partieAuto(match) && match.turnNumber === 1 && new Date(match.turnStartedAt).getTime() > now
+}
+
+/** Le premier geste coupe la lecture du tour n°1 : `couperLaLecture` de match-api (lectureCoupee.ts). */
+export function couperLaLectureLocale(match: StoredMatch, playerId: string, instant: number): boolean {
+  const coupee = selonMatchApi(match, row => couperLaLecture(row, playerId, instant), { ecrit: false })
+  if (coupee) match.updatedAt = new Date().toISOString()
+  return coupee
 }
 
 /** Une partie normale contre l'automate : elle cède devant une invitation acceptée, même lancée. */

@@ -73,6 +73,16 @@ Deno.test('un brouillon n’est reçu que du joueur au trait, pendant son tour',
   egal(brouillonRecevable(partie({}, { pace: 'async' }), JOUEUR, 2, DEBUT + 10_000), false, 'temps illimité')
 })
 
+Deno.test('pendant la lecture du premier tour, le joueur au trait envoie déjà ses lettres (23/11/2026)', () => {
+  // Le tour n°1 commence à DEBUT, après les 30 s de lecture : on joue avant.
+  const lecture = (mode: MatchRow['mode']) => partie({}, { mode, turn_number: 1 })
+  egal(brouillonRecevable(lecture('normal'), JOUEUR, 1, DEBUT - 25_000), true, 'normale en lecture')
+  egal(brouillonRecevable(lecture('solo'), JOUEUR, 1, DEBUT - 25_000), true, 'défi du jour en lecture')
+  egal(brouillonRecevable(lecture('ranked'), JOUEUR, 1, DEBUT - 25_000), true, 'classée aussi : le premier geste coupe la lecture')
+  egal(brouillonRecevable(lecture('normal'), ADVERSAIRE, 1, DEBUT - 25_000), false, 'l’autre lit, il ne joue pas')
+  egal(brouillonRecevable(partie({}, { mode: 'normal' }), JOUEUR, 2, DEBUT - 1), false, 'un tour suivant attend toujours son début')
+})
+
 Deno.test('en temps illimité, « 24 h sans jouer = abandon » ne change pas', () => {
   // Un joueur qui pose des lettres puis ferme l'appli ne les voit pas jouées le
   // lendemain à sa place : le tour échu reste un tour manqué.

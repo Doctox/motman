@@ -1,4 +1,5 @@
 import type { MatchState } from './matches'
+import { jouableEnLecture } from './gameRules'
 import type { PollVisibility } from './adaptivePolling'
 import { serverNow } from './serverClock'
 
@@ -46,9 +47,12 @@ export function matchPollDelay({
 
   const untilTurnBoundary = Math.max(0, new Date(match.turnEndsAt).getTime() - now + 180)
   const boundaryDelay = untilTurnBoundary > 0 ? Math.max(350, untilTurnBoundary) : 350
-  const unchangedBackoff = Math.min(8_000, Math.floor(Math.max(0, unchangedPolls) / 2) * 1_000)
-
   const ownTurn = match.currentPlayerId === playerId
+  // Pendant la lecture, l'autre peut jouer à tout instant depuis le 23/11/2026 (son premier
+  // geste la coupe) : rien n'a bougé ne veut pas dire que rien ne va bouger. Sans ce
+  // frein en moins, ses premières lettres arrivaient ensemble, faute d'avoir été suivies.
+  const lectureDeLAutre = !ownTurn && jouableEnLecture(match) && now < new Date(match.turnStartedAt).getTime()
+  const unchangedBackoff = lectureDeLAutre ? 0 : Math.min(8_000, Math.floor(Math.max(0, unchangedPolls) / 2) * 1_000)
   // En chaîne, chaque réponse à une lettre donne déjà tout à celui qui joue.
   const fallback = match.chaine && ownTurn
     ? 12_000

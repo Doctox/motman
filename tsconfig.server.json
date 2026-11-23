@@ -38,6 +38,7 @@
     "supabase/functions/match-api/matchTurns.ts",
     "supabase/functions/match-api/matchChaine.ts",
     "supabase/functions/match-api/matchDrafts.ts",
+    "supabase/functions/match-api/lectureCoupee.ts",
     "supabase/functions/match-api/matchSetup.ts",
     "supabase/functions/match-api/botDelay.ts",
     "supabase/functions/_shared/http.ts",

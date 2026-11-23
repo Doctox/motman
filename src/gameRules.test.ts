@@ -12,10 +12,12 @@ import {
   hintCandidates,
   hintCandidatesForRequest,
   isTurnSubmissionExpired,
+  jouableEnLecture,
   keepRackLettersAfterTurn,
   prepareFinalSprintRacks,
   replenishRackFromNeeds,
   shouldForfeitAfterInactivity,
+  tourOuvert,
   PRESENCE_WINDOW_MS,
   presenceDeadline,
   presenceRequired,
@@ -351,6 +353,20 @@ describe('limites de tour', () => {
   it('refuse une action avant le début serveur du tour', () => {
     expect(hasTurnStarted(9_999, 10_000)).toBe(false)
     expect(hasTurnStarted(10_000, 10_000)).toBe(true)
+  })
+
+  it('laisse jouer pendant la lecture du premier tour, partout (23/11/2026)', () => {
+    // Le premier geste coupe la lecture et lance le tour chrono plein : personne n'y
+    // gagne de temps, la règle vaut donc en classée et En chaîne aussi.
+    const lecture = { pace: 'realtime', turnNumber: 1 }
+    expect(jouableEnLecture(lecture)).toBe(true)
+    // Seul le tout premier tour a une lecture ; l'illimité n'en a pas.
+    expect(jouableEnLecture({ ...lecture, turnNumber: 2 })).toBe(false)
+    expect(jouableEnLecture({ ...lecture, pace: 'async' })).toBe(false)
+
+    expect(tourOuvert(9_999, 10_000, lecture)).toBe(true)
+    expect(tourOuvert(9_999, 10_000, { ...lecture, turnNumber: 3 })).toBe(false)
+    expect(tourOuvert(10_000, 10_000, { ...lecture, turnNumber: 3 })).toBe(true)
   })
 
   it('accorde la grâce réseau jusqu’à sa limite exacte', () => {

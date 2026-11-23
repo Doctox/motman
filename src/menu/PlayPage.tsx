@@ -71,7 +71,7 @@ function partieAReprendre(actives: MatchState[], playerId: string): MatchState |
 function PremierePartie() {
   return <div className="mm-recent-history is-visible">
     <section className="mm-recent-history-card">
-      <div className="mm-recent-history-empty"><History /><strong>Ta première partie t’attend</strong><small>Une partie dure une dizaine de minutes. Tu as 30 secondes pour lire la grille avant ton premier tour. Une lettre fausse ne coûte aucun point.</small></div>
+      <div className="mm-recent-history-empty"><History /><strong>Ta première partie t’attend</strong><small>Une partie dure environ 5 minutes. Tu as 30 secondes pour lire la grille, et ton chrono part dès ta première lettre. Une lettre fausse ne coûte aucun point.</small></div>
     </section>
   </div>
 }
@@ -248,7 +248,7 @@ export function PlayPage({ identity, social, lobby, invite, cancelInvite, search
           <section className="mm-play-card">
             <header>
               <span className="mm-play-card-icon" aria-hidden="true"><Trophy /></span>
-              <span><h2>Normal</h2><small>{nouveau ? 'Un adversaire en quelques secondes · une dizaine de minutes' : 'Adversaire au hasard · sans classement'}</small></span>
+              <span><h2>Normal</h2><small>{nouveau ? 'Un adversaire en quelques secondes · environ 5 minutes' : 'Adversaire au hasard · sans classement'}</small></span>
             </header>
             <PaceChoice pace={auCalme ? null : normalPace} setPace={rythme => { if (rythme !== 'chaine') { setAuCalme(false); setNormalPace(rythme) } }} label="Choisir le rythme de la partie" />
             <ChoixAuCalme choisi={auCalme} verrouille={!abonnement.actif} choisir={() => abonnement.actif ? setAuCalme(true) : ouvrirOffre()} />

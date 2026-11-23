@@ -111,6 +111,13 @@ describe('matchPollDelay', () => {
     }
   })
 
+  it('pendant la lecture, ne ralentit pas : l’autre peut jouer à tout instant (23/11/2026)', () => {
+    const lecture = match({ turnNumber: 1, turnStartedAt: new Date(31_000).toISOString(), turnEndsAt: new Date(76_000).toISOString() })
+    expect(matchPollDelay({ match: lecture, playerId: 'player', visibility: 'visible', realtimeConnected: false, unchangedPolls: 9, failureCount: 0, now: 10_000 })).toBe(2_000)
+    // Une fois son tour lancé, le frein revient.
+    expect(matchPollDelay({ match: lecture, playerId: 'player', visibility: 'visible', realtimeConnected: false, unchangedPolls: 9, failureCount: 0, now: 32_000 })).toBe(6_000)
+  })
+
   it('se réveille près de la fin du tour et ralentit après des erreurs', () => {
     expect(matchPollDelay({ match: match(), playerId: 'player', visibility: 'visible', realtimeConnected: true, unchangedPolls: 0, failureCount: 0, now: 45_900 })).toBe(350)
     expect(matchPollDelay({ match: match(), playerId: 'player', visibility: 'visible', realtimeConnected: true, unchangedPolls: 0, failureCount: 3, now: 2_000 })).toBe(10_000)

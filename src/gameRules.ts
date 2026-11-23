@@ -482,3 +482,28 @@ export function isTurnSubmissionExpired(now: number, turnEndsAt: number, graceMi
 export function hasTurnStarted(now: number, turnStartedAt: number): boolean {
   return now >= turnStartedAt
 }
+
+/**
+ * LE PREMIER GESTE COUPE LA LECTURE (23/11/2026, règle du propriétaire).
+ *
+ * Les 30 s de lecture du tout premier tour (FIRST_TURN_READING_MS) laissaient un
+ * écran figé : sur 16 abandons de nouveaux venus en 60 jours, 4 tombaient vers
+ * 10 s, avant d'avoir pu poser une lettre. Le joueur dont c'est le tour peut donc
+ * jouer dès que la grille s'affiche, et SON PREMIER GESTE (une lettre posée, un
+ * indice, un mélange, une validation) arrête la lecture : son tour commence là,
+ * chrono plein (lectureCoupee.ts côté serveur). Celui qui veut lire garde ses 30 s.
+ *
+ * Personne n'y gagne de temps : la règle vaut donc PARTOUT, classée et En chaîne
+ * comprises (« ce qui te permet de mettre ce mode partout »). Elle porte sur la
+ * partie, jamais sur l'adversaire, pour ne pas trahir un adversaire automatique.
+ *
+ * Écrite UNE fois, lue par l'écran, match-api et le serveur local des e2e.
+ */
+export function jouableEnLecture(partie: { pace: string; turnNumber: number }): boolean {
+  return partie.pace === 'realtime' && partie.turnNumber === 1
+}
+
+/** Le joueur dont c'est le tour peut-il agir à `now` ? Son tour a commencé, ou la lecture le permet. */
+export function tourOuvert(now: number, turnStartedAt: number, partie: Parameters<typeof jouableEnLecture>[0]): boolean {
+  return hasTurnStarted(now, turnStartedAt) || jouableEnLecture(partie)
+}

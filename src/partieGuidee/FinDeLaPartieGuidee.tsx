@@ -73,10 +73,10 @@ export function FinDeLaPartieGuidee({ partie, joueur, adversaire, rentrer }: {
     <p className="guide-fin-scores">Toi <b>{moi}</b> · {adversaire} <b>{lui}</b></p>
     <ul>
       {premiere ? <>
-        <li><Timer aria-hidden="true" />Avec chrono : 45 secondes par tour, une partie dure une dizaine de minutes.</li>
+        <li><Timer aria-hidden="true" />Avec chrono : 45 secondes par tour, une partie dure environ 5 minutes.</li>
         <li><Coffee aria-hidden="true" />Sans chrono : joue à ton rythme, chaque tour t’attend 24 h.</li>
-        {defi ? <li><BookOpen aria-hidden="true" />Le défi du jour, lui, se joue à 45 secondes par tour, après 30 secondes pour lire la grille.</li> : null}
-      </> : <li><Clock aria-hidden="true" />Une partie dure une dizaine de minutes.</li>}
+        {defi ? <li><BookOpen aria-hidden="true" />Le défi du jour, lui, se joue à 45 secondes par tour.</li> : null}
+      </> : <li><Clock aria-hidden="true" />Une partie dure environ 5 minutes.</li>}
     </ul>
     {premiere && defi ? <>
       {/* La tentative unique se dit AVANT de jouer (règle du 20/09/2026). */}

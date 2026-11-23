@@ -3,13 +3,18 @@ import type { MatchState } from '../matches'
 import { serverNow } from '../serverClock'
 
 // ─────────────────────────────────────────────────────────────────────────────
-// LA FENÊTRE DE LECTURE — les dix secondes avant le tout premier tour.
+// LA FENÊTRE DE LECTURE — les trente secondes avant le tout premier tour
+// (dix au départ, trente depuis le 19/09/2026).
 //
 // Le premier joueur découvrait la grille pendant que son chronomètre tournait
 // déjà, là où le second avait lu les définitions pendant le tour du premier.
-// Le serveur retarde donc `turn_started_at` de dix secondes sur une partie en
+// Le serveur retarde donc `turn_started_at` de trente secondes sur une partie en
 // temps limité (FIRST_TURN_READING_MS) : le tour n°1 ne court pour personne, et
 // les deux joueurs lisent en même temps.
+//
+// Depuis le 23/11/2026, le joueur dont c'est le tour peut y jouer sans attendre
+// (`jouableEnLecture`, gameRules.ts) : la fenêtre ne fait plus que retenir son
+// chrono. Ce décompte reste donc celui du cercle pendant qu'il joue.
 //
 // Le client n'invente rien et ne décide de rien : il lit l'heure du serveur.
 // Une fenêtre qui se croirait ouverte côté joueur alors que le tour a commencé
@@ -32,7 +37,7 @@ export function useReadingWindow(match: MatchState | null): number | null {
     return Math.max(1, Math.ceil((debut - instant) / 1_000))
   }
 
-  const [restant, setRestant] = useState(() => restantA(serverNow()))
+  const [, setRestant] = useState(() => restantA(serverNow()))
   useEffect(() => {
     const relire = () => setRestant(restantA(serverNow()))
     relire()
@@ -43,7 +48,11 @@ export function useReadingWindow(match: MatchState | null): number | null {
     return () => clearInterval(battement)
   }, [match?.id, match?.status, match?.pace, match?.turnNumber, match?.turnStartedAt])
 
-  return restant
+  // Relu à CHAQUE rendu, comme `useTurnPhase` : depuis le 23/11/2026, le premier geste de
+  // l'autre coupe la lecture, et sa lettre arrive dans la même partie que le nouveau début
+  // de tour. L'état ne servait qu'à battre la seconde : il gardait la lecture ouverte un
+  // rendu de trop, et la lettre s'affichait sous « Lis la grille ».
+  return restantA(serverNow())
 }
 
 // La consigne n'est plus une bulle flottante (15/10/2026, D3) : posée sur le

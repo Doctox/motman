@@ -396,6 +396,17 @@ export async function rerollMatchRack(playerId: string, matchId: string, knownUp
   return (await supabaseMatch<{ match: MatchState }>('reroll', { matchId, knownUpdatedAt })).match
 }
 
+/**
+ * LE PREMIER GESTE COUPE LA LECTURE (23/11/2026, match-api/lectureCoupee.ts) : la
+ * première lettre posée pendant les 30 s de lecture lance le tour, chrono plein.
+ */
+export async function commencerLeTour(playerId: string, matchId: string): Promise<MatchState> {
+  if (estPartieGuidee(matchId)) return (await moteurGuide()).lirePartieGuidee(playerId, serverNow())
+  if (localTestServer) return (await localMatch<{ match: MatchState }>('commencer', { playerId, matchId })).match
+  void playerId
+  return (await supabaseMatch<{ match: MatchState }>('commencer', { matchId })).match
+}
+
 /** « Je suis là » : répondre à la fenêtre qui suit un tour manqué (temps limité). */
 export async function confirmMatchPresence(playerId: string, matchId: string): Promise<MatchState> {
   if (estPartieGuidee(matchId)) return (await moteurGuide()).lirePartieGuidee(playerId, serverNow())

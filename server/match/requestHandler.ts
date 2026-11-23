@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { canUseHint, canUseReroll, hasTurnStarted, hintCandidatesForRequest, indicesUtilises } from '../../src/gameRules'
+import { canUseHint, canUseReroll, hintCandidatesForRequest, indicesUtilises, tourOuvert } from '../../src/gameRules'
 import { fnv1a } from '../../src/hachage'
 import {
   ASYNC_INVITATION_DURATION_MS, AUTOMATIC_TURN_SUBMIT_GRACE_MS, INVITATION_DURATION_MS,
@@ -9,9 +9,10 @@ import {
 import { lireDemandeDeLettre, lireVariante } from '../../supabase/functions/match-api/matchChaine.ts'
 import { lireDemandePlus, lireTheme } from '../../src/reglesPlus'
 import { readBody, sendJson, sendNoContent } from './http'
+import { estUnGeste } from '../../supabase/functions/match-api/lectureCoupee.ts'
 import {
   brouillonAccepte, cederLaPlace, indiceAuCalme, cloreTourEchu, confirmerPresence, enDirectPour, fermerChaine, filtrerCoup, grilleDeRegles, jouerCoup,
-  lettresRestantes, partieAuto, partieAutoEnLecture, poserLettre, preparerChevalets, remplirChevalet, terminer, vainqueurAuxPoints,
+  couperLaLectureLocale, lettresRestantes, partieAuto, partieAutoEnLecture, poserLettre, preparerChevalets, remplirChevalet, terminer, vainqueurAuxPoints,
 } from './regles'
 import type { BotProfile, MatchDatabase, MatchMode, MatchPace, MatchVariante, StoredMatch } from './types'
 
@@ -307,8 +308,16 @@ export async function handleMatchRequest(request: IncomingMessage, response: Ser
   }
 
   if (match.currentPlayerId !== playerId) return sendJson(response, 409, { error: 'Ce n’est pas ton tour.', match: publicMatch(match) })
-  if (!hasTurnStarted(Date.now(), new Date(match.turnStartedAt).getTime())) {
+  if (!tourOuvert(Date.now(), new Date(match.turnStartedAt).getTime(), match)) {
     return sendJson(response, 409, { error: 'Le prochain tour commence après les résultats.', match: publicMatch(match) })
+  }
+
+  // Le premier geste coupe la lecture (lectureCoupee.ts de match-api) : `commencer`, et
+  // tout indice, mélange ou validation arrivé pendant la lecture.
+  const lectureCoupee = estUnGeste(route, body.automatic === true) && couperLaLectureLocale(match, playerId, Date.now())
+  if (route === 'commencer') {
+    if (lectureCoupee) saveDatabase()
+    return sendJson(response, 200, { match: publicMatch(match) })
   }
 
   if (route === 'hint' && match.calme) {

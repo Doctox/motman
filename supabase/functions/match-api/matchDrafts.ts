@@ -26,6 +26,7 @@
 // justes. La table, elle, reste fermée.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { tourOuvert } from '../../../src/gameRules.ts'
 import { fantomeReflexionMs } from '../../../src/ghostOpponent.ts'
 import { heuresDeRelecture } from '../../../src/rythmeDeJoueur.ts'
 import { logServerError } from '../_shared/http.ts'
@@ -55,6 +56,8 @@ export function brouillonPossible(row: Pick<MatchRow, 'pace'> & { state?: Pick<S
 
 /**
  * Un brouillon n'est reçu que du joueur dont c'est le tour, pendant ce tour. Pur.
+ * Pendant la lecture du premier tour aussi, quand il peut y jouer (`tourOuvert`,
+ * 23/11/2026) : l'autre voit ses lettres arriver, et le brouillon sert si l'envoi manque.
  *
  * `margeMs` : toujours BROUILLON_MARGE_MS en production. Le serveur de test des
  * e2e (server/match/regles.ts) passe sa marge raccourcie d'un coup à la main,
@@ -66,7 +69,7 @@ export function brouillonRecevable(row: Pick<MatchRow, 'pace' | 'status' | 'paus
     && !row.paused_at
     && row.current_player_id === userId
     && turnNumber === row.turn_number
-    && recuA >= Date.parse(row.turn_started_at)
+    && tourOuvert(recuA, Date.parse(row.turn_started_at), { pace: row.pace, turnNumber: row.turn_number })
     && recuA < Date.parse(row.turn_ends_at) + margeMs
 }
 

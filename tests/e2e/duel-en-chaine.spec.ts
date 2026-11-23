@@ -214,6 +214,10 @@ test('celui qui attend voit les lettres une à une, même quand le sondage les a
   const ecranJ = await ouvrir(browser, joueur, `/#partie=${encodeURIComponent(matchId)}`)
   const ecranX = await ouvrir(browser, adverse, `/#partie=${encodeURIComponent(matchId)}`)
   try {
+    // Depuis le 23/11/2026, le joueur au trait peut jouer dès l'ouverture, pendant la
+    // lecture : on attend que l'autre écran tienne la partie, sinon les lettres déjà
+    // posées y arrivent ensemble à son premier chargement, sans être rejouées.
+    await expect(ecranX.page.locator('.rack-heading')).toBeVisible({ timeout: 30_000 })
     await aSonTour(ecranJ.page)
     await eclairPasse(ecranJ.page)
     // À chaque image : combien de lettres à l'écran, et ce que dit la ligne du chevalet.
@@ -241,6 +245,10 @@ test('celui qui attend voit les lettres une à une, même quand le sondage les a
       const coup = coupJuste(partie, joueur)
       await poser(ecranJ.page, coup)
       await expect(caseDe(ecranJ.page, coup.cellIndex)).toHaveAttribute('data-confirmed', 'true')
+      // L'autre suit le tour dès sa première lettre : celle-ci a coupé la lecture
+      // (23/11/2026), et un écran qui n'a rien vu du tour ne le rejoue pas. Les cinq
+      // suivantes partent ensuite d'un trait : un sondage les apporte ensemble.
+      if (rang === 0) await expect(caseDe(ecranX.page, coup.cellIndex)).toHaveAttribute('data-confirmed', 'true', { timeout: 15_000 })
     }
     partie = await lire(apiJ, joueur, matchId)
     const score = partie.scores[joueur.playerId]

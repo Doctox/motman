@@ -424,5 +424,10 @@
     "titre": "Des grilles plus simples",
     "texte": "63 définitions deviennent des dessins et 183 autres sont réécrites, surtout dans les grilles du défi, pour qu’on trouve le mot plus facilement.",
     "genre": "grilles"
+  },
+  {
+    "ajoute": "2026-11-23T12:13",
+    "titre": "Joue dès que la grille s’affiche",
+    "texte": "Plus besoin d’attendre la fin de la lecture : pose ta première lettre quand tu veux, ton chrono part à ce moment-là."
   }
 ]

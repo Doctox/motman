@@ -692,19 +692,24 @@ test('une validation automatique vide ne peut pas passer un nouveau tour avant 0
   const { first, matchId } = await createNormalMatch(request, 'realtime', 'Auto tôt')
   const match = await loadMatch(request, first.playerId, matchId)
 
-  // La grille s'ouvre d'abord sur sa fenêtre de lecture. Une validation envoyée
-  // là est refusée par une AUTRE garde — le tour n'a pas commencé —, et c'est
-  // tant mieux : sans elle, un client modifié clorait le premier tour avant que
-  // l'adversaire ait lu quoi que ce soit.
+  // La grille s'ouvre d'abord sur sa fenêtre de lecture. Depuis le 23/11/2026, le
+  // joueur au trait peut y jouer (`jouableEnLecture`, src/gameRules.ts) : une
+  // validation AUTOMATIQUE vide y est donc refusée par la même garde que pendant
+  // le tour. Et ce n'est pas un geste : elle ne coupe pas la lecture.
   const pendantLaLecture = await request.post('/api/matches/turn', {
     data: { playerId: match.currentPlayerId, matchId, turnNumber: match.turnNumber, placements: [], automatic: true },
   })
   expect(pendantLaLecture.status()).toBe(409)
-  expect(((await pendantLaLecture.json()) as { match: MatchState }).match.turnNumber).toBe(match.turnNumber)
+  const refusLecture = await pendantLaLecture.json() as { code: string; match: MatchState }
+  expect(refusLecture.code).toBe('TURN_STILL_ACTIVE')
+  expect(refusLecture.match.turnNumber).toBe(match.turnNumber)
+  expect(refusLecture.match.turnStartedAt).toBe(match.turnStartedAt)
 
   // Le tour commence ; la garde visée ici est celle du tour EN COURS.
   await new Promise(resolve => setTimeout(resolve, Math.max(0, new Date(match.turnStartedAt).getTime() - Date.now()) + 200))
 
+  // Cinq secondes sans rien envoyer : le serveur de test ferme la connexion gardée
+  // ouverte, d'où `read ECONNRESET` (1 fois sur 3 le 23/11/2026), comme `submitTurn`.
   const response = await request.post('/api/matches/turn', {
     data: {
       playerId: match.currentPlayerId,
@@ -713,6 +718,7 @@ test('une validation automatique vide ne peut pas passer un nouveau tour avant 0
       placements: [],
       automatic: true,
     },
+    maxRetries: 2,
   })
   expect(response.status()).toBe(409)
   const payload = await response.json() as { code: string; match: MatchState }
@@ -1414,36 +1420,59 @@ test('une quête finie pendant la partie s’annonce au coup qui la termine', as
   }
 })
 
-test('la grille s’ouvre sur une fenêtre de lecture, et le premier tour part entier', async ({ browser, request }) => {
+test('la grille s’ouvre sur une fenêtre de lecture, et la première lettre lance le tour, chrono plein', async ({ browser, request }) => {
   // Remarque d'un testeur, 17/09/2026 : le premier joueur découvrait la grille
   // pendant que son chronomètre tournait, quand le second avait lu les
-  // définitions pendant le tour du premier. Le tour n°1 ne court donc plus pour
+  // définitions pendant le tour du premier. Le tour n°1 ne court donc pour
   // personne tant que la fenêtre de lecture n'est pas écoulée.
-  const { first, matchId } = await createNormalMatch(request, 'realtime', 'Lecture')
-  const { context, page } = await openGame(browser, first, matchId, { width: 390, height: 844 })
+  //
+  // Règle du propriétaire, 23/11/2026 : celui dont c'est le tour peut JOUER pendant
+  // la lecture, et sa première lettre la coupe : son tour commence là, chrono plein
+  // (match-api/lectureCoupee.ts). 4 abandons de nouveaux venus sur 16 tombaient vers
+  // 10 s, devant un écran où rien ne se touchait.
+  const { first, second, matchId } = await createNormalMatch(request, 'realtime', 'Lecture')
+  const initial = await loadMatch(request, first.playerId, matchId)
+  const auTrait = initial.currentPlayerId === first.playerId ? first : second
+  const { context, page } = await openGame(browser, auTrait, matchId, { width: 390, height: 844 })
 
   try {
+    // Sans geste, le tour entier court APRÈS la lecture : elle s'ajoute au tour.
+    const finDeLecture = new Date(initial.turnStartedAt).getTime()
+    expect(new Date(initial.turnEndsAt).getTime() - finDeLecture).toBe(E2E_TURN_DURATION_MS)
+
     // La consigne est le titre du chevalet, et non plus une bulle posée dessus
     // (15/10/2026) : rien ne la recouvre, et elle ne recouvre rien.
     const bandeau = page.locator('.rack-heading.is-lecture')
     await expect(bandeau).toBeVisible()
-    await expect(bandeau).toContainText('Lis la grille')
-    await expect(bandeau).toContainText('Touche une définition')
+    await expect(bandeau).toContainText('À toi, quand tu veux')
+    await expect(bandeau).toContainText('Ton chrono part à ta première lettre')
     await expect(page.locator('.turn-reading')).toHaveCount(0)
-    // Le chevalet reste fermé : personne ne pose de lettre pendant la lecture.
-    const lettre = page.locator('.rack-letter').first()
-    await expect(lettre).toBeDisabled()
 
+    // Le chevalet est ouvert pendant la lecture : on pose, au doigt.
+    const [placement] = playablePlacements(initial)
+    expect(placement).toBeTruthy()
+    const lettre = page.getByRole('button', { name: `Lettre ${placement.letter}` }).first()
+    await expect(lettre).toBeEnabled()
+    const poseeA = Date.now()
+    await lettre.click()
+    await page.locator(`[data-cell="${placement.cellIndex}"]`).click()
+    // Posée AVANT la fin de la lecture : sinon ce test ne prouve rien.
+    expect(poseeA).toBeLessThan(finDeLecture)
+
+    // La lecture est coupée, pour l'écran comme pour le serveur : le tour a commencé
+    // à la lettre, et il garde toute sa durée.
     await expect(bandeau).toBeHidden()
-    await attendreTourJouable(page, lettre)
+    const coupe = await loadMatch(request, auTrait.playerId, matchId)
+    const debut = new Date(coupe.turnStartedAt).getTime()
+    expect(coupe.turnNumber).toBe(1)
+    expect(debut).toBeLessThan(finDeLecture)
+    expect(new Date(coupe.turnEndsAt).getTime() - debut).toBe(E2E_TURN_DURATION_MS)
 
-    // Et le tour dure ENTIER. C'est tout l'objet de la correction : la fenêtre
-    // s'AJOUTE au tour, elle ne se prend pas dessus. Mesuré sur les horodatages
-    // du serveur et non sur le chronomètre affiché : l'éclair « À vous ! » dure
-    // 1,8 s, si bien que l'écran montre déjà 10 quand la main revient.
-    const etat = await loadMatch(request, first.playerId, matchId)
-    const tour = new Date(etat.turnEndsAt).getTime() - new Date(etat.turnStartedAt).getTime()
-    expect(tour).toBe(E2E_TURN_DURATION_MS)
+    await page.getByRole('button', { name: 'Valider' }).click()
+    await expect.poll(async () => (await loadMatch(request, auTrait.playerId, matchId)).turnNumber).toBe(2)
+    const apres = await loadMatch(request, auTrait.playerId, matchId)
+    expect(apres.board[String(placement.cellIndex)]?.letter).toBe(placement.letter)
+    expect(apres.scores[auTrait.playerId]).toBeGreaterThan(0)
   } finally {
     await context.close()
   }

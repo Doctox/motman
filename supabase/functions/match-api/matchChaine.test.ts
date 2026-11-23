@@ -210,9 +210,23 @@ Deno.test('le serveur vérifie le tour, le chevalet, la case et le numéro, sans
   egal(row.current_player_id, JOUEUR, 'rien de tout ça ne coûte le tour')
   egal(row.state.scores[JOUEUR], 1, 'ni ne marque')
 
+  // Avant le début d'un tour suivant (la révélation du coup d'avant) : refusée.
   const avant = partie()
+  avant.turn_number = 2
   avant.turn_started_at = new Date(Date.now() + 1_000).toISOString()
   egal(jugerLettre(avant, GRILLE, JOUEUR, demande(avant, coupJuste(avant)), Date.now(), MARGES), { statut: 'refusee', raison: 'pas-commence', ecrit: false }, 'avant le début du tour')
+})
+
+Deno.test('la première lettre posée pendant la lecture la coupe : le tour de 30 s part d’elle (23/11/2026)', () => {
+  const lecture = partie()
+  const duree = Date.parse(lecture.turn_ends_at) - Date.parse(lecture.turn_started_at)
+  lecture.turn_number = 1
+  lecture.turn_started_at = new Date(Date.now() + 20_000).toISOString()
+  lecture.turn_ends_at = new Date(Date.now() + 20_000 + duree).toISOString()
+  const instant = Date.now()
+  egal(jugerLettre(lecture, GRILLE, JOUEUR, demande(lecture, coupJuste(lecture)), instant, MARGES), { statut: 'jouee', juste: true, ecrit: true }, 'la lettre est jouée')
+  egal(lecture.turn_started_at, new Date(instant).toISOString(), 'le tour commence à la lettre')
+  egal(Date.parse(lecture.turn_ends_at) - instant, duree, 'et garde toute sa durée')
 })
 
 Deno.test('l’heure du serveur tranche, avec la marge d’un coup à la main', () => {

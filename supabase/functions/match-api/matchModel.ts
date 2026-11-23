@@ -95,6 +95,11 @@ export type State = {
   /** Cette partie automatique a cédé la place à une partie entre humains : celle-ci (20261104120000). */
   remplaceePar?: string;
   /**
+   * Le premier geste du joueur a coupé la lecture du tour n°1 (lectureCoupee.ts, 23/11/2026) :
+   * `avant` est la version de la partie juste avant. Un geste parti avec elle reste valable.
+   */
+  lectureCoupee?: { avant: string };
+  /**
    * MotMan+ (05/11/2026) : la partie au calme. Le joueur est SEUL (`bot` ne joue jamais et
    * n'a pas de lettres), sans chrono, sans absence, sans rappel ni récompense. Chaque lettre
    * se juge comme En chaîne (`chaine` est présent) : juste, une autre arrive ; fausse, elle

@@ -11,11 +11,11 @@ import { BoardWordHighlight, type BoardWordHighlightState } from './BoardWordHig
 import { ClueZoom } from './ClueZoom'
 import { loadPlayerCosmetics } from './cosmetics'
 import { GameOptionsOverlay, ReportPlayerOverlay } from './GameOverlays'
-import { canUseHint, canUseReroll, gameWordCellIndexes, indicesRestants, INDICES_PAR_PARTIE, REWARD_EFFECT_LIFETIME_MS } from './gameRules'
+import { canUseHint, canUseReroll, gameWordCellIndexes, indicesRestants, INDICES_PAR_PARTIE, jouableEnLecture, REWARD_EFFECT_LIFETIME_MS } from './gameRules'
 import type { ClueEntry, GeneratedGrid } from './generator'
 import { matchStateFromConflict } from './matchConflict'
 import { envoyerEmote, lancerPartiePlus,
-  acknowledgeMatchResult, cancelMatchInvitation, confirmMatchPresence, createInstantMatch, forfeitMatch, loadMatch, loadMatchLobby, playMatchTurn,
+  acknowledgeMatchResult, cancelMatchInvitation, commencerLeTour, confirmMatchPresence, createInstantMatch, forfeitMatch, loadMatch, loadMatchLobby, playMatchTurn,
   poserLettreDeChaine, requestMatchHint, rerollMatchRack, respondToMatchInvitation,
   type MatchInvitation, type MatchState, type MatchTurn, type ReponseDeLettre,
   type MatchPace, type RythmeChoisi,
@@ -263,7 +263,8 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
   // La fenêtre de lecture avant le premier tour, 30 s depuis le 19/09/2026 (game/ReadingWindow.tsx).
   const lectureRestante = useReadingWindow(match)
   // Trois appuis sur le chronometre ouvrent le releve d'affichage (temporaire).
-  const turnHasStarted = turnPhase.started
+  // On joue pendant la lecture du premier tour ; le premier geste la coupe (gameRules.ts, 23/11/2026).
+  const turnHasStarted = turnPhase.started || Boolean(assignedToMe && match && jouableEnLecture(match))
   const isMyTurn = Boolean(assignedToMe && turnHasStarted && !turnPhase.expired)
   // « À toi » ne bloque plus la saisie (15/10/2026, A4) : il prenait 1,8 s sur
   // les 45 du joueur, que le serveur en ligne ne lui rendait pas.
@@ -757,7 +758,7 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
 
   useEffect(() => {
     if (!match || resolving) return
-    const next = match.status === 'finished' ? 'Partie terminée' : match.pause ? 'Partie en pause' : lectureRestante !== null ? 'Lecture de la grille' : isMyTurn ? 'À toi de jouer' : `Au tour de ${opponentName}`
+    const next = match.status === 'finished' ? 'Partie terminée' : match.pause ? 'Partie en pause' : lectureRestante !== null && !isMyTurn ? 'Lecture de la grille' : isMyTurn ? 'À toi de jouer' : `Au tour de ${opponentName}`
     const remaining = emptyTurnNoticeUntil.current - Date.now()
     if (match.status === 'active' && !match.pause && remaining > 0) {
       const timer = window.setTimeout(() => setStatus(next), remaining)
@@ -877,9 +878,24 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
     else if (reponse.lettre.statut === 'refusee') pollingRef.current?.wake()
   }
 
+  // LE PREMIER GESTE COUPE LA LECTURE (23/11/2026, match-api/lectureCoupee.ts). La
+  // première lettre posée pendant les 30 s de lecture lance le tour, chrono plein, pour
+  // les deux écrans. En chaîne, la lettre part elle-même au serveur et coupe la lecture ;
+  // un indice, un mélange ou une validation la coupent aussi, côté serveur.
+  const lectureCoupee = useRef<string | null>(null)
+  const couperLaLecture = () => {
+    const partie = matchRef.current
+    if (!partie || partie.chaine || lectureCoupee.current === partie.id) return
+    if (!jouableEnLecture(partie) || serverNow() >= new Date(partie.turnStartedAt).getTime()) return
+    lectureCoupee.current = partie.id
+    // Sans réponse, la lecture court jusqu'au bout et le tour part après : rien n'est perdu.
+    commencerLeTour(playerId, partie.id).then(suite => { if (alive.current) applyMatchState(suite) }).catch(() => undefined)
+  }
+
   const placeTile = (tile: Tile, cellIndex: number, origin: 'rack' | number = 'rack') => {
     if (!canAct || resolving || !grid || match?.board[cellIndex] || grid.cells[cellIndex].kind !== 'letter') return
     if (match?.chaine) { envoyerLettre(tile, cellIndex); return }
+    couperLaLecture()
     updateProvisional(current => {
       const next = { ...current }
       Object.entries(next).forEach(([index, item]) => { if (item.id === tile.id) delete next[Number(index)] })
@@ -1497,7 +1513,7 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
     </div></section> : null}
     {showGame ? <>
       <section className={`rack-area ${!isMyTurn && lectureRestante === null ? 'duel-rack-waiting' : ''}`}>
-        {turnAlert && !match.calme ? <div className="turn-ready-flash" role="status"><span>À toi</span></div> : null}{lectureRestante !== null ? <div className="rack-heading is-lecture" role="status"><strong>Lis la grille</strong><span>{match.chaine ? `${SECONDES_DU_TOUR_DE_CHAINE} s par tour · une erreur et ça passe` : 'Touche une définition pour l’agrandir.'}</span></div> : <div className="rack-heading"><strong>{match.calme || (isMyTurn && chaineDeLaFile === null) ? 'Tes lettres' : `${opponentName} joue…`}{!match.calme && isMyTurn && chaineDeLaFile === null ? <button type="button" className="rack-bonus-info" aria-label="Règle du bonus chevalet" aria-expanded={bonusExplique} onClick={() => setBonusExplique(valeur => !valeur)}>i</button> : null}</strong><span>{match.calme ? 'Une lettre posée, une lettre de plus' : match.chaine ? bonusExplique ? REGLE_DE_LA_CHAINE : ligneDeChaine(chaineDeLaFile ?? (match.chaine.tour === match.turnNumber ? match.chaine.lettres.length : 0), isMyTurn && chaineDeLaFile === null, avisDeLettre) : bonusExplique ? 'Les 5 lettres justes en un tour, sans indice : 5 points de plus.' : isMyTurn ? premiereVraiePartie ? phraseDuPremierTour(match.turnNumber) : '' : 'Prépare ton prochain coup'}</span></div>}<div className={`rack ${dropTarget === -1 ? 'rack-drop' : ''} ${rackRolling ? 'is-rerolling' : ''} ${match.chaine ? 'is-chaine' : ''}`} data-rack="true" aria-label="Lettres disponibles">
+        {turnAlert && !match.calme ? <div className="turn-ready-flash" role="status"><span>À toi</span></div> : null}{lectureRestante !== null ? <div className="rack-heading is-lecture" role="status">{isMyTurn ? <><strong>À toi, quand tu veux</strong><span>Ton chrono part à ta première lettre.</span></> : <><strong>Lis la grille</strong><span>{match.chaine ? `${SECONDES_DU_TOUR_DE_CHAINE} s par tour · une erreur et ça passe` : 'Touche une définition pour l’agrandir.'}</span></>}</div> : <div className="rack-heading"><strong>{match.calme || (isMyTurn && chaineDeLaFile === null) ? 'Tes lettres' : `${opponentName} joue…`}{!match.calme && isMyTurn && chaineDeLaFile === null ? <button type="button" className="rack-bonus-info" aria-label="Règle du bonus chevalet" aria-expanded={bonusExplique} onClick={() => setBonusExplique(valeur => !valeur)}>i</button> : null}</strong><span>{match.calme ? 'Une lettre posée, une lettre de plus' : match.chaine ? bonusExplique ? REGLE_DE_LA_CHAINE : ligneDeChaine(chaineDeLaFile ?? (match.chaine.tour === match.turnNumber ? match.chaine.lettres.length : 0), isMyTurn && chaineDeLaFile === null, avisDeLettre) : bonusExplique ? 'Les 5 lettres justes en un tour, sans indice : 5 points de plus.' : isMyTurn ? premiereVraiePartie ? phraseDuPremierTour(match.turnNumber) : '' : 'Prépare ton prochain coup'}</span></div>}<div className={`rack ${dropTarget === -1 ? 'rack-drop' : ''} ${rackRolling ? 'is-rerolling' : ''} ${match.chaine ? 'is-chaine' : ''}`} data-rack="true" aria-label="Lettres disponibles">
         {rack.map(tile => <div className="rack-slot" key={tile.id}>{!placedIds.has(tile.id) ? <button type="button" data-rack-letter={tile.letter} data-rack-id={tile.id} disabled={!canAct || resolving} aria-label={`Lettre ${tile.letter}`} className={`rack-letter ${selected?.id === tile.id ? 'selected' : ''} ${drag?.glisse && drag.tile.id === tile.id ? 'drag-source' : ''}`} onClick={() => { noterActivite(); setSelected(current => current?.id === tile.id ? null : tile) }} onPointerDown={event => pointerDown(event, tile, 'rack')} onPointerMove={pointerMove} onPointerUp={pointerUp} onPointerCancel={pointerCancel}>{tile.letter}</button> : null}</div>)}
         {Array.from({ length: Math.max(0, 5 - rack.length) }, (_, index) => <div className="rack-slot" aria-hidden="true" key={`empty-${index}`} />)}
         {match.chaine ? null : <button className="reroll-button" type="button" data-idle-cue={idleCue.reroll ? 'true' : undefined} onClick={() => void rerollRack()} disabled={!canAct || resolving || rerollRequesting || rerollUsedInMatch || Object.keys(provisional).length > 0 || hintActiveThisTurn} aria-label={rerollUsedInMatch ? 'Relance déjà utilisée pendant cette partie' : 'Relancer les lettres'} title={rerollUsedInMatch ? 'Relance déjà utilisée' : 'Relancer les lettres'}><Shuffle /></button>}

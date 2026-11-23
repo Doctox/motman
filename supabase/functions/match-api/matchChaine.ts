@@ -24,6 +24,7 @@ import { evaluateTurn, hintCandidates, indicesUtilises, keepRackLettersAfterTurn
 import { fnv1a } from '../../../src/hachage.ts'
 import { planBotChainLetter } from '../../../src/botOpponents.ts'
 import { heureDeLaLettreDuBot } from './botDelay.ts'
+import { couperLaLecture } from './lectureCoupee.ts'
 import { ensureFinalSprintRacks, neededLetters, refill, ruleGrid } from './matchGrid.ts'
 import type { CatalogGrid, MatchRow, Variante } from './matchModel.ts'
 import { CADENCE_PRODUCTION, chaineVierge, currentPresenceDeadline, fermerTourDeChaine, finish, noterLesMotsFinis, sanitizePlacements, tourDeLaChaine, vainqueurAuxPoints, type Cadence } from './matchTurns.ts'
@@ -93,7 +94,8 @@ export function jugerLettre(row: MatchRow, grid: CatalogGrid, playerId: string, 
     }
     return { statut: 'refusee', raison: 'hors-tour', ecrit: false }
   }
-  if (recuA < Date.parse(row.turn_started_at)) return { statut: 'refusee', raison: 'pas-commence', ecrit: false }
+  // La première lettre posée pendant la lecture la coupe : le tour de 30 s part d'elle (lectureCoupee.ts).
+  if (recuA < Date.parse(row.turn_started_at) && !couperLaLecture(row, playerId, recuA)) return { statut: 'refusee', raison: 'pas-commence', ecrit: false }
 
   const dejaPosees = chaine.lettres.length
   if (demande.numero <= dejaPosees) return { statut: 'deja-jugee', juste: true, ecrit: false }
