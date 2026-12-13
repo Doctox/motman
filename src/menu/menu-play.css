@@ -349,17 +349,16 @@ html[data-motion="off"] .mm-search-respire i{animation:none;opacity:.6}
    on peut en cocher deux. */
 .mm-choix-grilles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .mm-play-card .mm-choix-grilles{margin:8px 0 0}
-.mm-choix-grilles>button{min-height:52px;padding:8px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:9px;align-items:center;border:1px solid #d8ccb4;border-radius:14px;background:var(--mm-paper);color:var(--mm-ink);text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease}
-.mm-choix-grilles>button>span:last-child{display:grid;gap:1px;min-width:0}
+/* Sans coche (13/12/2026) : la couleur seule dit le choix. Choisie, la case est verte,
+   bordée d'encre ; laissée de côté, elle reste pâle, texte effacé. */
+.mm-choix-grilles>button{min-height:52px;padding:8px 10px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border:1px solid #ddd2bd;border-radius:14px;background:var(--mm-paper);color:#7d725e;text-align:center;cursor:pointer;transition:border-color .16s ease,background .16s ease,color .16s ease,box-shadow .16s ease}
 .mm-choix-grilles strong{font:800 0.875rem 'DM Sans',sans-serif}
-.mm-choix-grilles small{font-size:0.71875rem;color:var(--mm-muted)}
-.mm-choix-grilles-case{width:22px;height:22px;display:grid;place-items:center;border:2px solid #b9ab8f;border-radius:6px;background:#fffdf8}
-.mm-choix-grilles-case svg{width:15px;height:15px;stroke-width:3}
-.mm-choix-grilles>button.active{border-color:#5b8d77;background:linear-gradient(180deg,#f1f7ee,#e7f1e7);color:#114d40}
-.mm-choix-grilles>button.active .mm-choix-grilles-case{border-color:#2f6b55;background:#2f6b55;color:#fff}
-@media (hover:hover) and (pointer:fine){.mm-choix-grilles>button:hover{border-color:#bba86f}}
-[data-theme="dark"] .mm-choix-grilles>button{background:linear-gradient(180deg,#273832,#202e29);border-color:#53665e;color:#e8f3ec}
-[data-theme="dark"] .mm-choix-grilles small{color:#b7c7bf}
-[data-theme="dark"] .mm-choix-grilles-case{background:#1b2723;border-color:#7d9488}
-[data-theme="dark"] .mm-choix-grilles>button.active{background:linear-gradient(180deg,#315f50,#244b40);border-color:#7dae96;color:#f3eee1}
-[data-theme="dark"] .mm-choix-grilles>button.active .mm-choix-grilles-case{background:#9fd3b8;border-color:#9fd3b8;color:#173129}
+.mm-choix-grilles small{font-size:0.71875rem;color:#7d725e}
+.mm-choix-grilles>button.active{border-color:#2f6b55;background:linear-gradient(180deg,#e3f0e0,#d3e7d4);box-shadow:inset 0 0 0 1px #2f6b55;color:#114d40}
+.mm-choix-grilles>button.active small{color:#3f6d5c}
+.mm-choix-grilles>button:active{transform:scale(.985)}
+@media (hover:hover) and (pointer:fine){.mm-choix-grilles>button:not(.active):hover{border-color:#bba86f;color:#5f5646}[data-theme="dark"] .mm-choix-grilles>button:not(.active):hover{border-color:#6f8a7e;color:#c3d3cb}}
+[data-theme="dark"] .mm-choix-grilles>button{background:#1d2925;border-color:#3b4c45;color:#8fa49a}
+[data-theme="dark"] .mm-choix-grilles small{color:#8fa49a}
+[data-theme="dark"] .mm-choix-grilles>button.active{background:linear-gradient(180deg,#3a7560,#2b5c4b);border-color:#9fd3b8;box-shadow:inset 0 0 0 1px #9fd3b8;color:#f3eee1}
+[data-theme="dark"] .mm-choix-grilles>button.active small{color:#cfe5d8}

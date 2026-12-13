@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { Check } from 'lucide-react'
 import { basculer, choixDuJoueur, GRILLES_DES_OMBRES_OUVERTES, retenirChoixDuJoueur } from '../choixDuJoueur'
 import type { ChoixDeGrilles, TypeDeGrille } from '../grillesOmbres'
 
@@ -10,6 +9,10 @@ import type { ChoixDeGrilles, TypeDeGrille } from '../grillesOmbres'
 // coche ce qu'il a envie de jouer, les grilles à définitions, les grilles des
 // ombres, ou les deux pour un mélange. Une case reste toujours cochée : sans
 // aucune, il n'y aurait rien à jouer.
+//
+// Sans coche (propriétaire, 13/12/2026 : « juste laisser le jeu de couleur ») :
+// une case choisie est verte, une case laissée de côté reste pâle. Le lecteur
+// d'écran, lui, entend « coché » ou « non coché » (`aria-checked`).
 // ─────────────────────────────────────────────────────────────────────────────
 
 const CASES: Array<{ type: TypeDeGrille; libelle: string; detail: string }> = [
@@ -36,8 +39,7 @@ export function ChoixDesGrilles({ ouvertes = GRILLES_DES_OMBRES_OUVERTES }: { ou
         className={`${coche ? 'active' : ''} is-${type}`}
         onClick={() => changer(type)}
       >
-        <span className="mm-choix-grilles-case" aria-hidden="true">{coche ? <Check /> : null}</span>
-        <span><strong>{libelle}</strong><small>{detail}</small></span>
+        <strong>{libelle}</strong><small>{detail}</small>
       </button>
     })}
   </div>
