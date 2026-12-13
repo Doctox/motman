@@ -80,6 +80,19 @@ function libelleTheme(theme) {
   return theme ? (typeof theme === 'string' ? theme : theme.label ?? null) : null
 }
 
+/**
+ * Un dessin dont toutes les couleurs sont du noir (ou qui n'en déclare aucune : le noir
+ * est la couleur par défaut d'un tracé SVG). Les icônes Game Icons arrivent ainsi : une
+ * grille des ombres en ferait une ombre identique à son image (relevé le 13/12/2026).
+ */
+function dessinToutNoir(svg) {
+  const couleurs = [...String(svg).matchAll(/(?:fill|stroke|stop-color)\s*[:=]\s*["']?\s*(#[0-9a-f]{3,8}|[a-z]+)/gi)]
+    .map(trouve => trouve[1].toLowerCase())
+    .filter(couleur => !['none', 'transparent', 'currentcolor', 'inherit'].includes(couleur))
+  const noir = couleur => ['#000', '#000000', '#000f', '#000000ff', 'black'].includes(couleur)
+  return couleurs.every(noir)
+}
+
 // ── Chaque lot, puis le groupe entier ────────────────────────────────────────
 const dejaPris = new Set(catalogue.grids.map(grille => grille.id))
 const pris = new Set(dejaPris)
@@ -119,8 +132,17 @@ const lots = dossiers.map(dossier => {
       if (!chemin) continue
       if (!existsSync(cheminDessinIndice(chemin))) {
         refus.push(`${nom} : dessin absent de ${DOSSIER_DESSINS}/ — ${chemin}`)
+      } else if (grille.ombres === true && dessinToutNoir(readFileSync(cheminDessinIndice(chemin), 'utf8'))) {
+        refus.push(`${nom} : dessin tout noir dans une grille des ombres — ${chemin} (son retour en couleur ne montrerait rien)`)
       }
     }
+  }
+
+  // Grille des ombres (13/12/2026, src/grillesOmbres.ts) : TOUTES ses définitions sont des
+  // images, puisque chacune se montre en ombre ; une définition écrite n'aurait pas d'ombre.
+  for (const grille of lot.grids.filter(grille => grille.ombres === true)) {
+    const sansImage = grille.words.filter(mot => !(mot.image?.sourceAsset || mot.image?.asset))
+    exiger(!sansImage.length, `${nom} : la grille des ombres ${grille.id} a ${sansImage.length} définition(s) sans image`)
   }
 
   // Un thème qui existe déjà n'est pas refusé — une deuxième fournée « Jardin »
@@ -173,7 +195,7 @@ const fusionne = { ...catalogue, version: catalogue.version + 1, grids: [...cata
 for (const { nom, lot, theme, renommees } of lots) {
   console.log(`Lot ${nom} — approuvé le ${lot.ownerApproval.date}`)
   console.log(`  thème   : ${theme ?? 'aucun (grilles normales)'}`)
-  console.log(`  ajoutés : ${renommees.length} grilles dont ${renommees.filter(g => g.dailyOnly).length} réservées au défi, ${compterMots(renommees)} mots, ${renommees.reduce((n, g) => n + g.words.filter(m => m.image).length, 0)} images`)
+  console.log(`  ajoutés : ${renommees.length} grilles dont ${renommees.filter(g => g.dailyOnly).length} réservées au défi et ${renommees.filter(g => g.ombres === true).length} des ombres, ${compterMots(renommees)} mots, ${renommees.reduce((n, g) => n + g.words.filter(m => m.image).length, 0)} images`)
 }
 console.log(`\nCatalogue : v${catalogue.version} → v${fusionne.version} en UNE montée, ${catalogue.grids.length} → ${fusionne.grids.length} grilles, ${compterMots(catalogue.grids)} → ${compterMots(fusionne.grids)} mots`)
 
@@ -205,8 +227,12 @@ const enumerer = noms => noms.length < 2 ? noms.join('') : `${noms.slice(0, -1).
 const themes = [...new Set(lots.map(entree => entree.theme).filter(Boolean))]
 const neufs = themes.filter(theme => !themesEnJeu.has(theme))
 const grossis = themes.filter(theme => themesEnJeu.has(theme))
-const normales = lots.filter(entree => !entree.theme).flatMap(entree => entree.renommees).length
-const rotation = fusionne.grids.filter(grille => !grille.dailyOnly).length
+// Les grilles des ombres ne comptent pas parmi les « grilles normales » : leur arrivée
+// s'annonce à part, avec la partie du jeu qui les montre (13/12/2026).
+const normales = lots.filter(entree => !entree.theme).flatMap(entree => entree.renommees).filter(grille => grille.ombres !== true).length
+const ombres = toutes.filter(grille => grille.ombres === true).length
+const rotation = fusionne.grids.filter(grille => !grille.dailyOnly && grille.ombres !== true).length
+if (ombres) console.log(`\n${ombres} grilles des ombres : aucun rapport automatique, leur arrivée s'annonce avec la partie du jeu.`)
 const rapports = []
 if (neufs.length) {
   const suite = grossis.length ? ` Et ${enumerer(grossis)} ${grossis.length > 1 ? 'reçoivent' : 'reçoit'} de nouvelles grilles.` : ''

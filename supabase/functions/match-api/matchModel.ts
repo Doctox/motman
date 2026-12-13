@@ -9,6 +9,7 @@
 
 import type { BotSkill, BotTuning } from '../../../src/botOpponents.ts'
 import { CHAINE_TOUR_MS } from '../../../src/gameRules.ts'
+import type { ChoixDeGrilles } from '../../../src/grillesOmbres.ts'
 
 export const nowIso = () => new Date().toISOString()
 
@@ -38,8 +39,11 @@ export type Variante = 'classique' | 'chaine'
 export type FamilleDeForce = 'classique'
 export type Mode = 'solo' | 'friend' | 'normal' | 'ranked'
 export type CatalogWord = { wordId?: string; answer: string; clue?: string; image?: unknown; direction: 'across' | 'down'; arrow?: string; clueCell: number[]; cells: number[][] }
-/** `theme` + `dailyOnly` : grille à thème, RÉSERVÉE au défi du jour (src/dailyThemes.ts). */
-export type CatalogGrid = { id: string; columns: number; rows: number; clueCells: number[][]; blockedCells?: number[][]; words: CatalogWord[]; theme?: string | null; dailyOnly?: boolean }
+/**
+ * `theme` + `dailyOnly` : grille à thème, RÉSERVÉE au défi du jour (src/dailyThemes.ts).
+ * `ombres` : grille des ombres, toutes ses définitions en images (src/grillesOmbres.ts).
+ */
+export type CatalogGrid = { id: string; columns: number; rows: number; clueCells: number[][]; blockedCells?: number[][]; words: CatalogWord[]; theme?: string | null; dailyOnly?: boolean; ombres?: boolean }
 /**
  * `ghostOf` : le fantôme du propriétaire en classée (src/ghostOpponent.ts) — son
  * `playerId` est alors celui du propriétaire, et `tuning` ses réglages de jeu.
@@ -108,6 +112,11 @@ export type State = {
   calme?: boolean;
   /** MotMan+ : le thème choisi par le joueur, ou par l'ami qui l'a invité. */
   themeChoisi?: string;
+  /**
+   * Les cases « Ombres » / « Définitions » des joueurs, mises en commun (13/12/2026). Gardées
+   * pour que la grille de rechange d'une collision respecte le même choix. Absent : définitions.
+   */
+  choixDeGrilles?: ChoixDeGrilles;
 }
 export type MatchRow = {
   id: string; mode: Mode; pace: Pace; grid_id: string; state: State; status: 'pending' | 'active' | 'finished'; current_player_id: string;

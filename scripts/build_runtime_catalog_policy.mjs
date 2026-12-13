@@ -44,6 +44,9 @@ const runtimeCatalog = {
     ...(grid.blockedCells?.length ? { blockedCells: grid.blockedCells } : {}),
     ...(themeLabel(grid.theme) ? { theme: themeLabel(grid.theme) } : {}),
     ...(grid.dailyOnly === true ? { dailyOnly: true } : {}),
+    // Grille des ombres (src/grillesOmbres.ts) : sans ce drapeau, ni le serveur ni le
+    // client ne la reconnaîtraient, et ses images se montreraient en couleur d'emblée.
+    ...(grid.ombres === true ? { ombres: true } : {}),
     words: grid.words.map(word => ({
       wordId: word.wordId,
       answer: word.answer,

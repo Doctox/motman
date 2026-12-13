@@ -158,6 +158,7 @@ function baseCatalogue(grilles: CatalogGrid[]): AdminClient {
         return resultat(() => grilles.map(grille => ({
           id: grille.id,
           daily_only: grille.dailyOnly === true,
+          ombres: grille.ombres === true,
           words: grille.words.map(mot => ({ answer: mot.answer })),
         })))
       }
@@ -188,6 +189,62 @@ Deno.test('une grille à thème ne sort jamais en partie normale', async () => {
   }
   verifie(![...servies].some(id => id.startsWith('animaux-')), `grille à thème servie en partie normale : ${[...servies].join(', ')}`)
   verifie(servies.size === 2, `les deux grilles ordinaires devraient tourner, servies : ${[...servies].join(', ')}`)
+})
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LES GRILLES DES OMBRES SUIVENT LES CASES DU JOUEUR (13/12/2026).
+//
+// Sans choix — classée, clients d'avant les ombres —, jamais d'ombres : un téléphone
+// qui ne sait pas les montrer afficherait leurs images en couleur dès le début. Les
+// deux cases cochées : une part fixe, sinon « la moins jouée d'abord » sortirait les
+// grilles neuves des ombres presque à chaque partie.
+// ─────────────────────────────────────────────────────────────────────────────
+
+function catalogueAvecOmbres(nombreDOmbres: number): AdminClient {
+  return baseCatalogue([
+    ...['MOTIFS', 'TAPIRS', 'CASTOR', 'MOUTON'].map((reponse, k) => grilleNommee(`grille-${k + 1}`, reponse)),
+    ...['GIRAFE', 'FUSEES', 'ANANAS'].slice(0, nombreDOmbres).map((reponse, k) => ({ ...grilleNommee(`ombres-${k + 1}`, reponse), ombres: true })),
+  ])
+}
+
+async function idsServis(admin: AdminClient, choix?: 'definitions' | 'ombres' | 'les-deux', tirages = 200): Promise<string[]> {
+  const ids: string[] = []
+  for (let graine = 0; graine < tirages; graine += 1) ids.push((await chooseGrid(admin, `graine-${graine}`, [HOTE], undefined, undefined, choix)).id)
+  return ids
+}
+
+Deno.test('sans choix, ou « Définitions » seules, aucune grille des ombres ne sort', async () => {
+  const admin = catalogueAvecOmbres(3)
+  for (const choix of [undefined, 'definitions'] as const) {
+    const servies = await idsServis(admin, choix)
+    verifie(!servies.some(id => id.startsWith('ombres-')), `grille des ombres servie avec le choix ${choix ?? 'absent'}`)
+  }
+})
+
+Deno.test('« Ombres » seules : que des grilles des ombres', async () => {
+  const servies = await idsServis(catalogueAvecOmbres(3), 'ombres')
+  verifie(servies.every(id => id.startsWith('ombres-')), 'une grille à définitions est sortie pour « Ombres » seules')
+  verifie(new Set(servies).size === 3, 'les trois grilles des ombres devraient tourner')
+})
+
+Deno.test('« Ombres » seules sans aucune grille des ombres : la partie a quand même une grille', async () => {
+  const servies = await idsServis(catalogueAvecOmbres(0), 'ombres', 20)
+  verifie(servies.every(id => id.startsWith('grille-')), 'le repli doit servir une grille à définitions')
+})
+
+Deno.test('les deux cases cochées : environ 40 % de grilles des ombres', async () => {
+  const servies = await idsServis(catalogueAvecOmbres(3), 'les-deux', 1000)
+  const part = servies.filter(id => id.startsWith('ombres-')).length / servies.length
+  verifie(part > 0.33 && part < 0.47, `part des ombres hors de la fourchette voulue : ${Math.round(part * 100)} %`)
+})
+
+Deno.test('le choix des cases est gardé dans l’état, et seulement s’il ouvre aux ombres', async () => {
+  const admin = catalogueAvecOmbres(3)
+  const avec = await prepareAtomicMatch(admin, HOTE, INVITE, 'realtime', null, null, 'classique', null, 'ombres')
+  verifie(avec.state.choixDeGrilles === 'ombres', 'le choix « ombres » doit rester dans l’état pour la grille de rechange')
+  verifie(avec.grid.id.startsWith('ombres-'), 'la grille tirée doit être une grille des ombres')
+  const sans = await prepareAtomicMatch(admin, HOTE, INVITE, 'realtime', null, null, 'classique', null, 'definitions')
+  verifie(!('choixDeGrilles' in sans.state), 'un choix « définitions » ne doit rien ajouter à l’état')
 })
 
 // ─────────────────────────────────────────────────────────────────────────────

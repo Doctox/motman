@@ -19,6 +19,7 @@ declare module 'virtual:motman/catalogue-grilles' {
       blockedCells?: number[][]
       theme?: string | null
       dailyOnly?: boolean
+      ombres?: boolean
       words: Array<{
         wordId?: string
         answer: string

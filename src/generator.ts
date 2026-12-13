@@ -1,5 +1,6 @@
 import { normalRotationGrids } from './dailyThemes'
 import { isCatalogGridPlayable } from './gridCatalogPolicy'
+import { grillesADefinitions } from './grillesOmbres'
 import { gridCellIndex, resolveGridDimensions, type GridDimensionsSource } from './gridDimensions'
 import { fnv1a } from './hachage'
 
@@ -20,7 +21,7 @@ export type GridValidation = { valid: boolean; errors: string[]; score: number }
 export type GeneratedGrid = { id: string; size?: number; columns: number; rows: number; difficulty: GridDifficulty; cells: GeneratedCell[]; words: PlacedWord[]; seed: number; version: string; validation: GridValidation }
 
 type CatalogWord = { wordId?: string; answer: string; clue?: string; image?: ClueImage; direction: Direction; arrow?: ArrowDirection; clueCell: number[]; cells: number[][] }
-type CatalogGrid = GridDimensionsSource & { id: string; difficulty?: GridDifficulty; clueCells: number[][]; blockedCells?: number[][]; words: CatalogWord[]; theme?: string | null; dailyOnly?: boolean }
+type CatalogGrid = GridDimensionsSource & { id: string; difficulty?: GridDifficulty; clueCells: number[][]; blockedCells?: number[][]; words: CatalogWord[]; theme?: string | null; dailyOnly?: boolean; ombres?: boolean }
 type GridCatalog = { version: number; grids: CatalogGrid[] }
 type LoadedCatalog = { version: string; playable: CatalogGrid[] }
 
@@ -100,8 +101,10 @@ export async function generateGrid(seed = Date.now(), difficulty: GridDifficulty
   const { playable: playableCatalog, version } = await preloadGridCatalog()
   if (!playableCatalog.length) throw new Error('Le catalogue actif est vide')
   // Les grilles à thème sont réservées au défi du jour : `generateGridById` les
-  // trouve, le tirage générique ne les voit jamais — pas même en repli.
-  const normal = normalRotationGrids(playableCatalog)
+  // trouve, le tirage générique ne les voit jamais — pas même en repli. Les
+  // grilles des ombres non plus : hors ligne, personne ne fait revenir leurs
+  // couleurs tour après tour (src/grillesOmbres.ts).
+  const normal = grillesADefinitions(normalRotationGrids(playableCatalog))
   if (!normal.length) throw new Error('Le catalogue actif est vide')
   const excluded = new Set(excludedGridIds)
   const available = normal.filter(grid => !excluded.has(grid.id))

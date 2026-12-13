@@ -160,13 +160,20 @@ export function planDailyCalendar(options: DailyPlanOptions): DailyPlan {
 
 // ── Les contrôles ────────────────────────────────────────────────────────────
 
-type GrilleThematique = { theme?: string | null; dailyOnly?: boolean }
+type GrilleThematique = { theme?: string | null; dailyOnly?: boolean; ombres?: boolean }
 
-/** Une grille du catalogue porte ses deux champs ensemble, ou aucun. */
+/**
+ * Une grille du catalogue porte ses deux champs ensemble, ou aucun. Une grille des
+ * ombres (13/12/2026) n'en porte AUCUN : elle tombe en partie normale, et le défi du
+ * mercredi et du dimanche la choisit au calendrier sans la réserver.
+ */
 export function catalogThemeErrors(grids: readonly (GrilleThematique & { id: string })[]): string[] {
   const erreurs: string[] = []
   for (const grille of grids) {
     const aTheme = typeof grille.theme === 'string' && grille.theme.trim() !== ''
+    if (grille.ombres === true && (aTheme || isDailyOnlyGrid(grille))) {
+      erreurs.push(`grille des ombres « ${grille.id} » avec un thème ou réservée au défi : elle ne sortirait jamais en partie normale`)
+    }
     if (isDailyOnlyGrid(grille) && !aTheme) {
       erreurs.push(`grille « ${grille.id} » réservée au défi mais sans thème`)
     }

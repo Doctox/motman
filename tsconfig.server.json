@@ -28,6 +28,7 @@
     "src/data/*.json",
     "src/ghostOpponent.ts",
     "src/dailyThemes.ts",
+    "src/grillesOmbres.ts",
     "src/gridSelection.ts",
     "src/hachage.ts",
     "src/rythmeDeJoueur.ts",

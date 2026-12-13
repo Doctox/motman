@@ -20,6 +20,8 @@
 import { createBotPersona, forceApresLaDernierePartie, type BotSkill } from '../../../src/botOpponents.ts'
 import { toutesLesLignes } from '../_shared/lectures.ts'
 import { normalRotationGrids } from '../../../src/dailyThemes.ts'
+import { CHOIX_DU_SERVEUR_PAR_DEFAUT, grillesPourLeChoix, type ChoixDeGrilles } from '../../../src/grillesOmbres.ts'
+import { fnv1a } from '../../../src/hachage.ts'
 import { RECENT_GRID_AVOIDANCE_LIMIT, selectGridForPlayers, shouldYieldActiveGridClaim } from '../../../src/gridSelection.ts'
 import type { AdminClient } from '../_shared/supabaseClients.ts'
 import { neededLetters, refill, ruleGrid } from './matchGrid.ts'
@@ -137,8 +139,11 @@ export async function historiquesJoueurs(admin: AdminClient, playerIds: string[]
   }))
 }
 
-/** Une ligne de `server_grid_selection` : le strict nécessaire au tirage. */
-type GridSelectionRow = { id: string; daily_only: boolean; words: Array<{ answer: string }> | null }
+/**
+ * Une ligne de `server_grid_selection` : le strict nécessaire au tirage. `ombres` n'existe
+ * qu'après la migration 20261213200000 : absent, la grille est une grille à définitions.
+ */
+type GridSelectionRow = { id: string; daily_only: boolean; ombres?: boolean | null; words: Array<{ answer: string }> | null }
 
 /** Le thème demandé n'a aucune grille active. */
 export class ThemeSansGrilleError extends Error {
@@ -155,6 +160,11 @@ export async function chooseGrid(
   excludedMatchId?: string,
   /** MotMan+ : les grilles de ce thème, celles que le tirage normal écarte. */
   theme?: string,
+  /**
+   * Les cases « Ombres » / « Définitions » (src/grillesOmbres.ts). Sans elles : les
+   * définitions seules, ce que veulent la classée et les clients d'avant les ombres.
+   */
+  choix: ChoixDeGrilles = CHOIX_DU_SERVEUR_PAR_DEFAUT,
 ): Promise<CatalogGrid> {
   // ON NE LIT PLUS TOUT LE CATALOGUE POUR N'EN GARDER QU'UNE GRILLE.
   //
@@ -178,7 +188,10 @@ export async function chooseGrid(
   // jamais sorties, et « la moins jouée d'abord » ne les aurait pas vues.
   const [selectionRows, histories, activeMatches] = await Promise.all([
     toutesLesLignes((de, a) => {
-      const requete = admin.from('server_grid_selection').select('id,daily_only,words').eq('active', true)
+      // `*` et non une liste : la colonne `ombres` arrive par une migration (13/12/2026). Si
+      // la fonction est déployée avant elle, nommer la colonne ferait échouer TOUT tirage ;
+      // la vue reste étroite (identifiant, drapeaux, réponses), `*` n'apporte rien de lourd.
+      const requete = admin.from('server_grid_selection').select('*').eq('active', true)
       return (theme ? requete.eq('daily_only', true).eq('theme', theme) : requete.eq('daily_only', false)).order('id').range(de, a)
     }),
     historiquesJoueurs(admin, playerIds),
@@ -194,9 +207,13 @@ export async function chooseGrid(
     id: ligne.id,
     words: ligne.words ?? [],
     dailyOnly: ligne.daily_only,
+    ombres: ligne.ombres === true,
   }))
+  // Hors thème : d'abord le TYPE de grille (part fixe des ombres quand les deux cases sont
+  // cochées), ensuite la moins jouée dans ce type. Une grille des ombres n'a pas de thème :
+  // un tirage à thème ne la voit jamais.
   const retenue = selectGridForPlayers({
-    grids: theme ? candidates : normalRotationGrids(candidates),
+    grids: theme ? candidates : grillesPourLeChoix(normalRotationGrids(candidates), choix, fnv1a(`${seed}:type`)),
     recentGridIdsByPlayer: histories.map(historique => historique.recent),
     playCountsByPlayer: histories.map(historique => historique.counts),
     activeGridIds: activeMatches.map(item => item.gridId),
@@ -291,6 +308,13 @@ export type CreateMatchOptions = {
   forcedGridId?: string | null
   /** MotMan+ : ce que la partie porte en plus (partie au calme, thème choisi). */
   marques?: Pick<State, 'calme' | 'themeChoisi'>
+  /** Les cases « Ombres » / « Définitions » du joueur. Sans elles : définitions. */
+  choixDeGrilles?: ChoixDeGrilles
+}
+
+/** Le choix gardé dans l'état, seulement s'il ouvre aux ombres : sinon l'état reste celui d'avant. */
+function marqueDuChoix(choix: ChoixDeGrilles | undefined): Pick<State, 'choixDeGrilles'> {
+  return choix && choix !== CHOIX_DU_SERVEUR_PAR_DEFAUT ? { choixDeGrilles: choix } : {}
 }
 
 export async function createMatch(
@@ -312,8 +336,9 @@ export async function createMatch(
     ...state,
     ...(options.isDaily && options.dailyDate ? { isDaily: true, dailyDate: options.dailyDate } : {}),
     ...options.marques,
+    ...marqueDuChoix(options.choixDeGrilles),
   })
-  const grid = forcedGrid ?? await chooseGrid(admin, selectionSeed, humanPlayerIds)
+  const grid = forcedGrid ?? await chooseGrid(admin, selectionSeed, humanPlayerIds, undefined, undefined, options.choixDeGrilles)
   const startedAt = new Date(Date.now() + (pace === 'realtime' ? FIRST_TURN_READING_MS : READY_MS))
   const endsAt = new Date(startedAt.getTime() + (options.marques?.calme ? TOUR_CALME_MS : pace === 'realtime' ? REALTIME_TURN_MS : ASYNC_TURN_MS))
   const calme = Boolean(options.marques?.calme)
@@ -351,14 +376,16 @@ export async function prepareAtomicMatch(
   variante: Variante = 'classique',
   /** MotMan+ : l'invitation d'un ami sur un thème. */
   theme?: string | null,
+  /** Les cases « Ombres » / « Définitions » mises en commun. Sans elles : définitions. */
+  choix?: ChoixDeGrilles,
 ) {
   const humanPlayerIds = [hostId, guestId].filter(id => id !== bot?.playerId)
   const selectionSeed = `${hostId}:${guestId}:${Date.now()}`
-  const grid = await chooseGrid(admin, selectionSeed, humanPlayerIds, undefined, theme ?? undefined)
+  const grid = await chooseGrid(admin, selectionSeed, humanPlayerIds, undefined, theme ?? undefined, choix)
   const startedAt = new Date(Date.now() + (pace === 'realtime' ? FIRST_TURN_READING_MS : READY_MS))
   const dureeDuTour = variante === 'chaine' ? CHAINE_TOUR_MS : pace === 'realtime' ? REALTIME_TURN_MS : ASYNC_TURN_MS
   const endsAt = new Date(startedAt.getTime() + dureeDuTour)
-  const state: State = { ...initialMatchState(grid, hostId, guestId, invitationId, bot, variante), ...(theme ? { themeChoisi: theme } : {}) }
+  const state: State = { ...initialMatchState(grid, hostId, guestId, invitationId, bot, variante), ...(theme ? { themeChoisi: theme } : {}), ...marqueDuChoix(choix) }
   return { grid, state, startedAt, endsAt, selectionSeed, humanPlayerIds }
 }
 
@@ -397,10 +424,12 @@ export async function resolveAtomicGridCollision(
     )
     if (!newerThanConflict) break
     const theme = initialRow.state.themeChoisi
-    const replacement = await chooseGrid(admin, `${selectionSeed}:collision:${collisionAttempt}`, humanPlayerIds, row.id, theme)
+    const choix = initialRow.state.choixDeGrilles
+    const replacement = await chooseGrid(admin, `${selectionSeed}:collision:${collisionAttempt}`, humanPlayerIds, row.id, theme, choix)
     if (replacement.id === grid.id) break
-    // Une grille de rechange ne change pas la partie : un duel en chaîne le reste, un thème aussi.
-    const state = marquer({ ...initialMatchState(replacement, hostId, guestId, invitationId, bot, initialRow.state.chaine ? 'chaine' : 'classique', Boolean(initialRow.state.calme)), ...(theme ? { themeChoisi: theme } : {}) })
+    // Une grille de rechange ne change pas la partie : un duel en chaîne le reste, un thème
+    // aussi, et les cases « Ombres » / « Définitions » des joueurs tiennent toujours.
+    const state = marquer({ ...initialMatchState(replacement, hostId, guestId, invitationId, bot, initialRow.state.chaine ? 'chaine' : 'classique', Boolean(initialRow.state.calme)), ...(theme ? { themeChoisi: theme } : {}), ...marqueDuChoix(choix) })
     const { data: updatedRow, error: updateError } = await admin.from('server_matches')
       // `updated_at` bouge avec la grille : un client qui avait lu la partie
       // avant le changement recevait sinon « rien de nouveau » et gardait

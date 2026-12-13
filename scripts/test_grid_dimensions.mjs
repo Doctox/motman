@@ -136,15 +136,25 @@ try {
     assert.equal(generated.validation.valid, true, `${source.id}: ${generated.validation.errors.join('; ')}`)
     assert.equal(generated.version, `offline-catalog-${catalog.version}`)
   }
+  // Les grilles des ombres (13/12/2026, src/grillesOmbres.ts) : jamais de thème ni de
+  // réserve, toutes leurs définitions en images, et jamais hors ligne, où personne ne
+  // ferait revenir leurs couleurs. Le tirage en ligne, lui, les atteint (plus bas).
+  for (const grid of catalog.grids.filter(grid => grid.ombres === true)) {
+    assert.ok(!grid.dailyOnly && !grid.theme, `${grid.id} : grille des ombres réservée au défi ou à thème`)
+    assert.ok(grid.words.every(word => word.image), `${grid.id} : grille des ombres avec une définition écrite`)
+  }
+  const horsLigneSources = rotationSources.filter(grid => grid.ombres !== true)
   const chosenIds = new Set()
-  for (let seed = 0; seed < rotationSources.length; seed += 1) {
+  for (let seed = 0; seed < horsLigneSources.length; seed += 1) {
     chosenIds.add((await generateGrid(seed, seed % 2 ? 'easy' : 'hard')).id)
   }
-  assert.equal(chosenIds.size, rotationSources.length)
+  assert.equal(chosenIds.size, horsLigneSources.length)
   assert.ok(![...chosenIds].some(id => catalog.grids.find(grid => grid.id === id)?.dailyOnly),
     'Une grille réservée au défi du jour est sortie au tirage générique.')
-  const excludedIds = rotationSources.slice(0, 3).map(grid => grid.id)
-  const availableSources = rotationSources.filter(grid => !excludedIds.includes(grid.id))
+  assert.ok(![...chosenIds].some(id => catalog.grids.find(grid => grid.id === id)?.ombres),
+    'Une grille des ombres est sortie au tirage hors ligne.')
+  const excludedIds = horsLigneSources.slice(0, 3).map(grid => grid.id)
+  const availableSources = horsLigneSources.filter(grid => !excludedIds.includes(grid.id))
   const chosenAfterExclusion = new Set()
   for (let seed = 0; seed < availableSources.length; seed += 1) {
     const selected = await generateGrid(seed, 'normal', excludedIds)
@@ -166,7 +176,7 @@ try {
   }
   assert.equal(productionSelection.size, rotationSources.length, 'Toutes les grilles de rotation doivent rester atteignables en production.')
 
-  console.log(`Catalogue v${catalog.version} : ${catalog.grids.length} grilles 7x8 stockées, ${playableSources.length} jouables dont ${playableSources.length - rotationSources.length} réservées au défi du jour ; les ${rotationSources.length} autres restent toutes atteignables par les tirages hors ligne et production ; indexation jusqu'à 55 validée.`)
+  console.log(`Catalogue v${catalog.version} : ${catalog.grids.length} grilles 7x8 stockées, ${playableSources.length} jouables dont ${playableSources.length - rotationSources.length} réservées au défi du jour ; les ${rotationSources.length} autres restent toutes atteignables en production (${rotationSources.length - horsLigneSources.length} des ombres, absentes du tirage hors ligne) ; indexation jusqu'à 55 validée.`)
 } finally {
   await vite.close()
 }
