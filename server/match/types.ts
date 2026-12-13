@@ -1,5 +1,6 @@
 import type { BotSkill } from '../../src/botOpponents'
 import type { Chaine, Turn, Variante } from '../../supabase/functions/match-api/matchModel.ts'
+import type { ChoixDeGrilles } from '../../src/grillesOmbres'
 
 // La grille et le tour ont la forme de ceux de match-api (22/10/2026, K1) : ce
 // serveur leur applique les fonctions de la production (server/match/regles.ts).
@@ -17,6 +18,8 @@ export type MatchInvitation = {
   guestId: string
   pace: MatchPace
   variante?: MatchVariante
+  /** Les cases « Définitions » / « Ombres » de celui qui invite. */
+  choixGrilles?: ChoixDeGrilles
   createdAt: string
   expiresAt: string
   status: 'pending' | 'accepted' | 'declined' | 'cancelled' | 'expired'
@@ -28,6 +31,8 @@ export type MatchSearch = {
   playerId: string
   pace: MatchPace
   variante?: MatchVariante
+  /** Les cases « Définitions » / « Ombres » cochées avant la recherche. */
+  choixGrilles?: ChoixDeGrilles
   createdAt: string
   updatedAt: string
 }
@@ -49,6 +54,8 @@ export type StoredDraft = { turnNumber: number; version: number; placements: Arr
 
 export type StoredMatch = {
   id: string
+  /** Comme `state.choixDeGrilles` en production : absent, définitions seules. */
+  choixDeGrilles?: ChoixDeGrilles
   invitationId: string | null
   mode: MatchMode
   pace: MatchPace

@@ -8,6 +8,7 @@ import {
 } from './config'
 import { lireDemandeDeLettre, lireVariante } from '../../supabase/functions/match-api/matchChaine.ts'
 import { lireDemandePlus, lireTheme } from '../../src/reglesPlus'
+import { choixCommun, CHOIX_DU_SERVEUR_PAR_DEFAUT, lireChoixDeGrilles, type ChoixDeGrilles } from '../../src/grillesOmbres'
 import { readBody, sendJson, sendNoContent } from './http'
 import { estUnGeste } from '../../supabase/functions/match-api/lectureCoupee.ts'
 import {
@@ -30,7 +31,7 @@ export type MatchRequestContext = {
   saveDatabase(): void
   lancerPartiePlus(playerId: string, theme: string | null, calme: boolean): StoredMatch
   themesDuCatalogue(playerId: string): unknown
-  createMatch(hostId: string, guestId: string, mode: MatchMode, pace: MatchPace, sourceId: string, invitationId?: string | null, bot?: BotProfile | null, turnMs?: number, variante?: MatchVariante): StoredMatch
+  createMatch(hostId: string, guestId: string, mode: MatchMode, pace: MatchPace, sourceId: string, invitationId?: string | null, bot?: BotProfile | null, turnMs?: number, variante?: MatchVariante, choix?: ChoixDeGrilles): StoredMatch
 }
 
 export async function handleMatchRequest(request: IncomingMessage, response: ServerResponse, context: MatchRequestContext): Promise<void> {
@@ -139,7 +140,7 @@ export async function handleMatchRequest(request: IncomingMessage, response: Ser
     const croisee = database.invitations.find(invitation => invitation.status === 'pending' &&
       invitation.hostId === targetId && invitation.guestId === playerId && invitation.pace === pace && (invitation.variante ?? 'classique') === variante)
     if (croisee) {
-      const match = createMatch(croisee.hostId, croisee.guestId, 'friend', croisee.pace, croisee.id, croisee.id, null, undefined, variante)
+      const match = createMatch(croisee.hostId, croisee.guestId, 'friend', croisee.pace, croisee.id, croisee.id, null, undefined, variante, croisee.choixGrilles)
       database.matches.push(match)
       croisee.status = 'accepted'
       croisee.matchId = match.id
@@ -151,7 +152,10 @@ export async function handleMatchRequest(request: IncomingMessage, response: Ser
     if (!existing) {
       const createdAt = new Date()
       const invitationDuration = pace === 'async' ? ASYNC_INVITATION_DURATION_MS : INVITATION_DURATION_MS
-      database.invitations.push({ id: randomUUID(), hostId: playerId, guestId: targetId, pace, variante, theme: lireTheme(body.theme), createdAt: createdAt.toISOString(), expiresAt: new Date(createdAt.getTime() + invitationDuration).toISOString(), status: 'pending' })
+      // Les cases de celui qui invite, comme match-api ; un thème n'a que des définitions.
+      const theme = lireTheme(body.theme)
+      const choixGrilles = theme ? CHOIX_DU_SERVEUR_PAR_DEFAUT : lireChoixDeGrilles(body.choixGrilles)
+      database.invitations.push({ id: randomUUID(), hostId: playerId, guestId: targetId, pace, variante, theme, choixGrilles, createdAt: createdAt.toISOString(), expiresAt: new Date(createdAt.getTime() + invitationDuration).toISOString(), status: 'pending' })
       saveDatabase()
     }
     return sendJson(response, 200, lobbyState(playerId))
@@ -170,7 +174,7 @@ export async function handleMatchRequest(request: IncomingMessage, response: Ser
       const enCours = invitation.pace === 'realtime' ? [...activeMatches(invitation.hostId, 'realtime'), ...activeMatches(invitation.guestId, 'realtime')] : []
       if (enCours.some(partie => !partieAuto(partie)))
         return sendJson(response, 409, { error: 'Un des joueurs est déjà en partie.' })
-      const match = createMatch(invitation.hostId, invitation.guestId, 'friend', invitation.pace, invitation.id, invitation.id, null, undefined, invitation.variante)
+      const match = createMatch(invitation.hostId, invitation.guestId, 'friend', invitation.pace, invitation.id, invitation.id, null, undefined, invitation.variante, invitation.choixGrilles)
       if (invitation.theme) match.themeChoisi = invitation.theme
       enCours.forEach(partie => cederLaPlace(partie, match.id))
       database.matches.push(match)
@@ -195,6 +199,8 @@ export async function handleMatchRequest(request: IncomingMessage, response: Ser
     const variante = lireVariante(body.variante)
     const pace: MatchPace | '' = variante === 'chaine' || body.pace === 'realtime' ? 'realtime' : body.pace === 'async' ? 'async' : ''
     if (!pace) return sendJson(response, 400, { error: 'Rythme de partie invalide.' })
+    // Les cases « Définitions » / « Ombres », comme server_matchmake_atomic (20261213200000).
+    const choixGrilles = lireChoixDeGrilles(body.choixGrilles)
     if (route === 'search/cancel') {
       database.searches = database.searches.filter(search => search.playerId !== playerId || search.pace !== pace)
       saveDatabase()
@@ -207,12 +213,14 @@ export async function handleMatchRequest(request: IncomingMessage, response: Ser
     // (server_matchmake_atomic). Ce serveur en refusait une quatrième.
     const candidate = [...database.searches]
       .filter(search => search.playerId !== playerId && search.pace === pace && (search.variante ?? 'classique') === variante)
+      .filter(search => choixCommun(search.choixGrilles ?? CHOIX_DU_SERVEUR_PAR_DEFAUT, choixGrilles) !== null)
       .filter(search => pace === 'async'
         || (Date.now() - new Date(search.updatedAt).getTime() < REALTIME_SEARCH_STALE_MS && activeMatches(search.playerId, 'realtime').length === 0))
       .sort((left, right) => new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime())[0]
     // Les humains d'abord : personne en file, mais quelqu'un lit sa grille contre l'automate.
     const cedee = candidate || pace !== 'realtime' ? undefined : [...database.matches]
       .filter(match => partieAutoEnLecture(match, Date.now()) && (match.chaine ? 'chaine' : 'classique') === variante)
+      .filter(match => choixCommun(match.choixDeGrilles ?? CHOIX_DU_SERVEUR_PAR_DEFAUT, choixGrilles) !== null)
       .sort((left, right) => new Date(left.createdAt).getTime() - new Date(right.createdAt).getTime())[0]
     const adversaireId = candidate?.playerId ?? cedee?.playerIds.find(id => id !== cedee.bot?.playerId)
     const origine = candidate ?? cedee
@@ -225,7 +233,9 @@ export async function handleMatchRequest(request: IncomingMessage, response: Ser
       const turnMs = Number.isFinite(surMesure) && surMesure > 0
         ? Math.min(Math.max(surMesure, 1_000), 10 * 60_000)
         : undefined
-      const match = createMatch(adversaireId, playerId, 'normal', pace, origine.id, null, null, turnMs, variante)
+      const choixDeLAutre = candidate ? candidate.choixGrilles : cedee?.choixDeGrilles
+      const enCommun = choixCommun(choixDeLAutre ?? CHOIX_DU_SERVEUR_PAR_DEFAUT, choixGrilles) ?? CHOIX_DU_SERVEUR_PAR_DEFAUT
+      const match = createMatch(adversaireId, playerId, 'normal', pace, origine.id, null, null, turnMs, variante, enCommun)
       const souffle = Number(body.souffleMs)
       if (Number.isFinite(souffle) && souffle > 0) match.souffleMs = Math.min(souffle, 10_000)
       if (cedee) cederLaPlace(cedee, match.id)
@@ -237,10 +247,11 @@ export async function handleMatchRequest(request: IncomingMessage, response: Ser
     const existing = database.searches.find(search => search.playerId === playerId && search.pace === pace)
     if (!existing) {
       const createdAt = new Date().toISOString()
-      database.searches.push({ id: randomUUID(), playerId, pace, variante, createdAt, updatedAt: createdAt })
+      database.searches.push({ id: randomUUID(), playerId, pace, variante, choixGrilles, createdAt, updatedAt: createdAt })
     } else {
       existing.updatedAt = new Date().toISOString()
       existing.variante = variante
+      existing.choixGrilles = choixGrilles
     }
     saveDatabase()
     return sendJson(response, 200, { lobby: lobbyState(playerId), matchId: null })

@@ -5,6 +5,7 @@ import type { Plugin } from 'vite'
 import { botSkillForLevel, createBotPersona, type BotSkill } from '../src/botOpponents'
 import { isTurnSubmissionExpired } from '../src/gameRules'
 import { fnv1a } from '../src/hachage'
+import { CHOIX_DU_SERVEUR_PAR_DEFAUT, grillesPourLeChoix, type ChoixDeGrilles } from '../src/grillesOmbres'
 import { compterLesThemes } from '../src/reglesPlus'
 import { TOUR_CALME_MS } from '../supabase/functions/match-api/matchModel.ts'
 import { isPresenceOnline } from '../src/presencePolicy'
@@ -199,7 +200,7 @@ function resolveBotFallback(playerId: string): void {
   // Même règle que la production : le bot qui remplace un humain absent joue au
   // niveau du joueur (src/botOpponents.ts).
   const bot = createBotProfile(search.id, botSkillForLevel(niveauJoueur(playerId)))
-  const match = createMatch(playerId, bot.playerId, 'normal', search.pace, search.id, null, bot, undefined, search.variante)
+  const match = createMatch(playerId, bot.playerId, 'normal', search.pace, search.id, null, bot, undefined, search.variante, search.choixGrilles)
   database.matches.push(match)
   database.searches = database.searches.filter(candidate => candidate.id !== search.id)
   saveDatabase()
@@ -249,7 +250,7 @@ function lobbyState(playerId: string) {
   return { incoming, outgoing, active, searches, recent, pendingResults }
 }
 
-function selectGridForPlayers(hostId: string, guestId: string, sourceId: string, now: Date): CatalogGrid {
+function selectGridForPlayers(hostId: string, guestId: string, sourceId: string, now: Date, choix: ChoixDeGrilles = CHOIX_DU_SERVEUR_PAR_DEFAUT): CatalogGrid {
   const players = new Set([hostId, guestId])
   const recentIds = new Set<string>()
   const recentMatches = database.matches
@@ -261,8 +262,10 @@ function selectGridForPlayers(hostId: string, guestId: string, sourceId: string,
     if (recentIds.size >= RECENT_GRID_HISTORY_LIMIT) break
   }
 
-  const available = grids.filter(grid => !recentIds.has(grid.id))
-  const pool = available.length ? available : grids
+  // Le type d'abord, comme chooseGrid (match-api/matchSetup.ts) : définitions, ombres ou mélange.
+  const duType = grillesPourLeChoix(grids, choix, fnv1a(`${sourceId}:${now.toISOString()}:type`))
+  const available = duType.filter(grid => !recentIds.has(grid.id))
+  const pool = available.length ? available : duType
   return pool[fnv1a(`${sourceId}:${now.toISOString()}:grid`) % pool.length]
 }
 
@@ -274,10 +277,11 @@ function selectGridForPlayers(hostId: string, guestId: string, sourceId: string,
  * production écrit `maintenant + READY_MS` : les e2e ne voyaient donc jamais la
  * fenêtre que tout joueur traverse. Ils testent désormais le vrai chemin.
  */
-function createMatch(hostId: string, guestId: string, mode: MatchMode, pace: MatchPace, sourceId: string, invitationId: string | null = null, bot: BotProfile | null = null, turnMs?: number, variante?: MatchVariante): StoredMatch {
+function createMatch(hostId: string, guestId: string, mode: MatchMode, pace: MatchPace, sourceId: string, invitationId: string | null = null, bot: BotProfile | null = null, turnMs?: number, variante?: MatchVariante, choix: ChoixDeGrilles = CHOIX_DU_SERVEUR_PAR_DEFAUT): StoredMatch {
   const now = new Date()
-  const grid = selectGridForPlayers(hostId, guestId, sourceId, now)
-  return nouvellePartie({ id: randomUUID(), hostId, guestId, mode, pace, grid, invitationId, bot, turnMs, now, variante })
+  const grid = selectGridForPlayers(hostId, guestId, sourceId, now, choix)
+  const match = nouvellePartie({ id: randomUUID(), hostId, guestId, mode, pace, grid, invitationId, bot, turnMs, now, variante })
+  return choix === CHOIX_DU_SERVEUR_PAR_DEFAUT ? match : { ...match, choixDeGrilles: choix }
 }
 
 /**
