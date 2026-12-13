@@ -23,7 +23,7 @@ import { botTurnDelayMs } from '../../supabase/functions/match-api/botDelay.ts'
 import { avancerChaineDuBot, jugerLettre, poserUnIndiceAuCalme, reponseDeLettre, type DemandeDeLettre } from '../../supabase/functions/match-api/matchChaine.ts'
 import { brouillonRecevable, lettresDuBrouillon } from '../../supabase/functions/match-api/matchDrafts.ts'
 import { couperLaLecture } from '../../supabase/functions/match-api/lectureCoupee.ts'
-import { ensureFinalSprintRacks, ensureSharedLetterBag, neededLetters, publicGrid, refill, ruleGrid } from '../../supabase/functions/match-api/matchGrid.ts'
+import { cleDeGrille, ensureFinalSprintRacks, ensureSharedLetterBag, motsEnCouleur, neededLetters, publicGrid, refill, ruleGrid } from '../../supabase/functions/match-api/matchGrid.ts'
 import type { MatchRow } from '../../supabase/functions/match-api/matchModel.ts'
 import { initialMatchState } from '../../supabase/functions/match-api/matchSetup.ts'
 import {
@@ -268,8 +268,12 @@ export function lettresRestantes(match: StoredMatch): string[] {
   return neededLetters(ruleGrid(grilleDe(match)), match.board)
 }
 
-export function grillePublique(match: StoredMatch) {
-  return publicGrid(grilleDe(match))
+/** La grille publique, et pour une grille des ombres sa clé, comme matchView.ts. */
+export function grillePublique(match: StoredMatch): { grid: ReturnType<typeof publicGrid>; cleDeGrille?: string } {
+  const grille = grilleDe(match)
+  if (!grille.ombres) return { grid: publicGrid(grille) }
+  const enCouleur = motsEnCouleur(grille, { id: match.id, turnNumber: match.turnNumber, finie: match.status === 'finished', board: match.board })
+  return { grid: publicGrid(grille, enCouleur), cleDeGrille: cleDeGrille(grille, enCouleur) }
 }
 
 export function grilleDeRegles(match: StoredMatch) {

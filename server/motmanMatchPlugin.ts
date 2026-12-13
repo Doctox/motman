@@ -125,7 +125,7 @@ function publicMatch(match: StoredMatch) {
   const players = match.playerIds.map(playerId => playerId === match.bot?.playerId ? botUser(match.bot) : publicUser(playerId)).filter(Boolean)
   const echeance = echeancePresence(match)
   return {
-    ...safeMatch, presenceAck: match.presenceAck ?? {}, players, grid: grillePublique(match),
+    ...safeMatch, presenceAck: match.presenceAck ?? {}, players, ...grillePublique(match),
     presenceDeadline: echeance === null ? null : new Date(echeance).toISOString(),
   }
 }

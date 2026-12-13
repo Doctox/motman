@@ -117,6 +117,8 @@ export type State = {
    * pour que la grille de rechange d'une collision respecte le même choix. Absent : définitions.
    */
   choixDeGrilles?: ChoixDeGrilles;
+  /** La grille de la partie est une grille des ombres : sa clé change à chaque tour (matchView.ts). */
+  grilleDesOmbres?: true;
 }
 export type MatchRow = {
   id: string; mode: Mode; pace: Pace; grid_id: string; state: State; status: 'pending' | 'active' | 'finished'; current_player_id: string;

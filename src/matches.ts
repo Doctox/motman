@@ -157,6 +157,8 @@ export type MatchState = {
   updatedAt: string
   serverTime?: string
   grid?: GeneratedGrid
+  /** Grille des ombres : change à chaque image rendue à sa couleur (match-api/matchGrid.ts). */
+  cleDeGrille?: string
   // Défi du jour : posés PAR LE SERVEUR (action 'daily'). Permettent à l'écran de
   // fin d'enregistrer la série via recordDailyResult(). Absents pour un match normal.
   isDaily?: boolean

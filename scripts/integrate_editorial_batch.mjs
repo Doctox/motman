@@ -132,6 +132,10 @@ const lots = dossiers.map(dossier => {
       if (!chemin) continue
       if (!existsSync(cheminDessinIndice(chemin))) {
         refus.push(`${nom} : dessin absent de ${DOSSIER_DESSINS}/ — ${chemin}`)
+      } else if (grille.ombres === true && !/\.svg$/i.test(chemin)) {
+        // Le serveur fait l'ombre en recoloriant le SVG (src/publicClue.ts, `dessinEnOmbre`) :
+        // une image matricielle n'aurait pas d'ombre, et la case resterait vide.
+        refus.push(`${nom} : dessin qui n'est pas un SVG dans une grille des ombres — ${chemin} (il n'aurait pas d'ombre)`)
       } else if (grille.ombres === true && dessinToutNoir(readFileSync(cheminDessinIndice(chemin), 'utf8'))) {
         refus.push(`${nom} : dessin tout noir dans une grille des ombres — ${chemin} (son retour en couleur ne montrerait rien)`)
       }

@@ -69,7 +69,7 @@ export function useSynchroDePartie({ matchId, playerId, partieRef, appliquer, re
           if (!vivant) return
           prochaineLecture.current = enDirect.prochaineA ? { tour: enDirect.turnNumber, heure: enDirect.prochaineA } : null
           rappels.current.recevoirEnDirect?.(enDirect)
-        }, connue?.chaine ? connue.gridId : undefined)
+        }, connue?.chaine ? connue.cleDeGrille ?? connue.gridId : undefined)
         if (!vivant) return
         if (!next) {
           sondagesInchanges.current += 1

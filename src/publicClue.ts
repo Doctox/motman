@@ -102,9 +102,76 @@ export function dessinPublic(asset: string, reponse: string): string {
   }
 }
 
-export function publicClueImage(image: unknown, reponse: string): { asset: string; alt: string } | undefined {
+// ─────────────────────────────────────────────────────────────────────────────
+// L'OMBRE D'UN DESSIN (grilles des ombres, 13/12/2026).
+//
+// Une ombre ne peut pas être un filtre CSS posé sur le dessin en couleur : le
+// dessin partirait quand même, lisible dans la réponse réseau, et sa description
+// avec. Le serveur envoie donc un AUTRE dessin, où chaque couleur devient l'encre
+// de l'ombre, et une description qui ne dit rien. La couleur ne quitte le serveur
+// qu'au tour où l'image se révèle (match-api/matchGrid.ts, `motsEnCouleur`).
+//
+// Les masques restent tels quels : ils se lisent à la luminance, les noircir
+// effacerait ce qu'ils découpent. Une image matricielle glissée dans le SVG est
+// retirée : elle garderait ses couleurs.
+// ─────────────────────────────────────────────────────────────────────────────
+
+export const ENCRE_DES_OMBRES = '#1f2a25'
+export const ALT_DE_L_OMBRE = 'Une ombre à deviner'
+
+const COULEURS = 'fill|stroke|stop-color|flood-color|lighting-color|color'
+const OPACITES = 'opacity|fill-opacity|stroke-opacity|stop-opacity'
+
+function enEncre(valeur: string): string {
+  const nette = valeur.trim().toLowerCase()
+  return nette === 'none' || nette === 'transparent' ? valeur : ENCRE_DES_OMBRES
+}
+
+/** Une ombre est pleine : un calque à demi transparent laisserait voir le dessin intérieur. */
+function plein(valeur: string): string {
+  return Number.parseFloat(valeur) > 0 ? '1' : valeur
+}
+
+/** Le SVG dont chaque couleur est devenue l'encre de l'ombre. */
+export function ombrerSvg(svg: string): string {
+  const masques: string[] = []
+  return svg
+    .replace(/<mask\b[\s\S]*?<\/mask\s*>/gi, bloc => `\u0000${masques.push(bloc) - 1}\u0000`)
+    .replace(/<image\b[^>]*\/>|<image\b[^>]*>[\s\S]*?<\/image\s*>/gi, '')
+    .replace(new RegExp(`(\\s(?:${COULEURS}))\\s*=\\s*(["'])(.*?)\\2`, 'gi'), (_bloc, nom: string, guillemet: string, valeur: string) => `${nom}=${guillemet}${enEncre(valeur)}${guillemet}`)
+    .replace(new RegExp(`(\\s(?:${OPACITES}))\\s*=\\s*(["'])(.*?)\\2`, 'gi'), (_bloc, nom: string, guillemet: string, valeur: string) => `${nom}=${guillemet}${plein(valeur)}${guillemet}`)
+    .replace(new RegExp(`((?:^|[;{\\s"'])(?:${COULEURS})\\s*:\\s*)([^;}"'<]+)`, 'gi'), (_bloc, debut: string, valeur: string) => `${debut}${enEncre(valeur)}`)
+    .replace(new RegExp(`((?:^|[;{\\s"'])(?:${OPACITES})\\s*:\\s*)([^;}"'<]+)`, 'gi'), (_bloc, debut: string, valeur: string) => `${debut}${plein(valeur)}`)
+    // Un tracé sans couleur est noir par défaut : l'encre, plutôt, sur la racine.
+    .replace(/<svg\b([^>]*?)(\/?)>/i, (balise, attributs: string, fin: string) => /\sfill\s*=/i.test(attributs) ? balise : `<svg${attributs} fill="${ENCRE_DES_OMBRES}"${fin}>`)
+    .replace(/\u0000(\d+)\u0000/g, (_bloc, rang: string) => masques[Number(rang)])
+}
+
+/** L'ombre d'un dessin `data:image/svg+xml`, nettoyé comme `dessinPublic`. Rien pour un autre format : sa couleur partirait. */
+export function dessinEnOmbre(asset: string, reponse: string): string {
+  const entete = PREFIXE_SVG.exec(asset)
+  if (!entete) return ''
+  const base64 = /;base64/i.test(entete[1] ?? '')
+  const donnees = asset.slice(entete[0].length)
+  try {
+    const svg = base64 ? decoderBase64(donnees) : decodeURIComponent(donnees)
+    const ombre = ombrerSvg(nettoyerSvg(svg, reponse))
+    return `${entete[0]}${base64 ? encoderBase64(ombre) : encodeURIComponent(ombre)}`
+  } catch {
+    return ''
+  }
+}
+
+export type ImagePublique = { asset: string; alt: string; ombre?: true }
+
+/** Le dessin d'un mot tel qu'il part au téléphone. `enOmbre` : son ombre seulement (grilles des ombres). */
+export function publicClueImage(image: unknown, reponse: string, enOmbre = false): ImagePublique | undefined {
   const bloc = image && typeof image === 'object' ? image as { asset?: unknown; alt?: unknown } : null
   if (!bloc || typeof bloc.asset !== 'string' || !bloc.asset) return undefined
+  if (enOmbre) {
+    const ombre = dessinEnOmbre(bloc.asset, reponse)
+    return ombre ? { asset: ombre, alt: ALT_DE_L_OMBRE, ombre: true } : undefined
+  }
   const asset = dessinPublic(bloc.asset, reponse)
   if (!asset) return undefined
   const alt = typeof bloc.alt === 'string' ? bloc.alt.trim() : ''

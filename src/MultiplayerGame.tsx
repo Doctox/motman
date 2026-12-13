@@ -9,6 +9,7 @@ import { QuestAchieved } from './game/QuestAchieved'
 import { BoardScoreEffects } from './BoardScoreEffects'
 import { BoardWordHighlight, type BoardWordHighlightState } from './BoardWordHighlight'
 import { ClueZoom } from './ClueZoom'
+import { ImageDeLaDefinition } from './game/ImageDeLaDefinition'
 import { loadPlayerCosmetics } from './cosmetics'
 import { GameOptionsOverlay, ReportPlayerOverlay } from './GameOverlays'
 import { canUseHint, canUseReroll, gameWordCellIndexes, indicesRestants, INDICES_PAR_PARTIE, jouableEnLecture, REWARD_EFFECT_LIFETIME_MS } from './gameRules'
@@ -257,6 +258,8 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
   const opponentNameRef = useRef('Ton adversaire')
   const hintRequestingRef = useRef(false)
   const loadedGridId = useRef<string | null>(null)
+  // Grille des ombres : la même grille, une image de plus en couleur à chaque tour.
+  const cleDeGrilleChargee = useRef<string | null>(null)
 
   const assignedToMe = match?.status === 'active' && !match.pause && match.currentPlayerId === playerId
   const turnPhase = useTurnPhase(match)
@@ -620,10 +623,12 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
     synchro.marquerAJour()
     const dejaOuverte = Boolean(matchRef.current)
     applyMatchState(next)
-    if (needsGrid && next.grid) {
+    const imagesRendues = Boolean(next.grid && next.cleDeGrille && next.cleDeGrille !== cleDeGrilleChargee.current)
+    if (next.grid && (needsGrid || imagesRendues)) {
       // Online matches receive a sanitized board from the authoritative server:
       // clues and word geometry are present, answers and cell solutions are not.
       loadedGridId.current = next.gridId
+      cleDeGrilleChargee.current = next.cleDeGrille ?? null
       setGrid(next.grid)
     }
     setError(null)
@@ -1494,7 +1499,7 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
           if (!entries.length && index !== 0) return <div className="cell blocked" key={index} aria-hidden="true" />
           const row = Math.floor(index / grid.columns)
           const column = index % grid.columns
-          return <div className={`cell clue clue-tone-${(row + column) % 4} ${entries.length > 1 ? 'double-clue' : ''} ${entries.length ? '' : 'corner-clue'}`} key={index} data-clue-cell={index}>{entries.map(entry => <button type="button" className={`clue-entry ${entry.image ? 'image-entry' : ''}`} key={entry.wordId} aria-label={`Agrandir la définition ${entry.text || entry.image?.alt || ''}`} onClick={event => { noterActivite(); setOrigineDefinition(event.currentTarget.getBoundingClientRect()); setExpandedClue(entry) }}>{entry.image ? <img className="clue-image" src={assetUrl(entry.image.asset)} alt={entry.image.alt} /> : <span className="clue-text">{compactClue(entry.text)}</span>}<b aria-hidden="true">{entry.direction === 'across' ? '→' : '↓'}</b></button>)}</div>
+          return <div className={`cell clue clue-tone-${(row + column) % 4} ${entries.length > 1 ? 'double-clue' : ''} ${entries.length ? '' : 'corner-clue'}`} key={index} data-clue-cell={index}>{entries.map(entry => <button type="button" className={`clue-entry ${entry.image ? 'image-entry' : ''} ${grid.ombres ? 'is-ombres' : ''}`} key={entry.wordId} aria-label={`Agrandir la définition ${entry.text || entry.image?.alt || ''}`} onClick={event => { noterActivite(); setOrigineDefinition(event.currentTarget.getBoundingClientRect()); setExpandedClue(entry) }}>{entry.image ? <ImageDeLaDefinition image={entry.image} /> : <span className="clue-text">{compactClue(entry.text)}</span>}<b aria-hidden="true">{entry.direction === 'across' ? '→' : '↓'}</b></button>)}</div>
         }
         const confirmed = plateauAffiche[index]
         const localTile = provisional[index]

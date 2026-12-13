@@ -282,6 +282,7 @@ export function initialMatchState(grid: CatalogGrid, hostId: string, guestId: st
     rackCompletions: { [hostId]: 0, [guestId]: 0 },
     hint: null, hintUsed: {}, rerollUsed: {}, lastTurn: null,
     ...(variante === 'chaine' ? { chaine: chaineVierge(1) } : {}),
+    ...(grid.ombres === true ? { grilleDesOmbres: true as const } : {}),
   }
   state.racks[hostId] = refill(rules, state, hostId, [])
   // Seul au calme : personne ne garde de lettres, toutes restent pour lui.

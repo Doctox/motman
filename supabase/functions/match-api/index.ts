@@ -30,7 +30,7 @@ const RANKED_SEARCH_TIMEOUT_MS = 10 * 60_000
 // Les dérivations de grille et la mécanique de tour vivent à côté :
 // `matchGrid.ts` et `matchTurns.ts`. Sorties d'ici pour devenir testables —
 // ce fichier démarre un serveur à l'import.
-import { ensureFinalSprintRacks, neededLetters, publicGrid, refill, ruleGrid } from './matchGrid.ts'
+import { cleDeGrille, ensureFinalSprintRacks, motsEnCouleur, neededLetters, publicGrid, refill, ruleGrid } from './matchGrid.ts'
 import { acknowledgePresence, applyTurn, closeExpiredTurn, fermerTourDeChaine, finish, sanitizePlacements, vainqueurAuxPoints } from './matchTurns.ts'
 import { jugerLettre, lireDemandeDeLettre, lireVariante, poserUnIndiceAuCalme, reponseDeLettre } from './matchChaine.ts'
 import { brouillonRecevable, lettresDuBrouillon, lettresEnDirect, lireBrouillon, MANUAL_SUBMIT_GRACE_MS, noterBrouillon } from './matchDrafts.ts'
@@ -379,7 +379,8 @@ Deno.serve(async request => {
       // `getGrid` et non `activeGridById` : une grille retirée de la rotation
       // doit rester relisible, sinon l'historique se troue au fil des rotations.
       const grid = await getGrid(admin, String(entry.grid_id))
-      return json(200, { grid: publicGrid(grid) })
+      // Une partie finie : une grille des ombres s'y relit toute en couleur.
+      return json(200, { grid: publicGrid(grid, 'tout') })
     }
 
     // ── Défi du jour ─────────────────────────────────────────────────────────
@@ -819,7 +820,11 @@ Deno.serve(async request => {
       if (body.knownUpdatedAt === row.updated_at) return json(200, { unchanged: true, ...direct })
       // En chaîne, la partie change à chaque lettre : celui qui l'a déjà ne reçoit pas
       // six kilo-octets de grille à chaque relecture (matchChaine.ts).
-      const grilleConnue = Boolean(row.state.chaine) && body.knownGridId === row.grid_id
+      // Une grille des ombres change à chaque tour : on compare sa clé, pas son identifiant.
+      const knownGridId = typeof body.knownGridId === 'string' ? body.knownGridId : ''
+      const grilleConnue = Boolean(row.state.chaine) && knownGridId !== '' && knownGridId === (row.state.grilleDesOmbres
+        ? await chargerGrille().then(grille => cleDeGrille(grille, motsEnCouleur(grille, { id: row.id, turnNumber: row.turn_number, finie: row.status === 'finished', board: row.state.board })))
+        : row.grid_id)
       return json(200, { match: await view(admin, row, user.id, grilleConnue ? undefined : await chargerGrille()), ...direct })
     }
     const grid = await chargerGrille()

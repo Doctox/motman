@@ -8,7 +8,8 @@ export type Direction = 'across' | 'down'
 export type ArrowDirection = 'right' | 'down' | 'downright' | 'rightdown'
 export type GridDifficulty = 'easy' | 'normal' | 'hard'
 // Ce que le serveur envoie d'une image (src/publicClue.ts) : source et licence restent au catalogue.
-export type ClueImage = { asset: string; alt: string; source?: string; license?: string }
+/** `ombre` : l'ombre du dessin seulement, sa couleur viendra à son tour (grilles des ombres). */
+export type ClueImage = { asset: string; alt: string; source?: string; license?: string; ombre?: true }
 export type PlacedWord = { answer: string; clue: string; image?: ClueImage; difficulty: 1 | 2 | 3; theme: string; id: string; row: number; col: number; direction: Direction }
 export type ClueEntry = { text: string; image?: ClueImage; direction: Direction; arrow: ArrowDirection; wordId: string }
 export type GeneratedCell =
@@ -18,7 +19,7 @@ export type GeneratedCell =
   | { kind: 'clue'; entries: ClueEntry[] }
   | { kind: 'letter'; solution: string; wordIds: string[] }
 export type GridValidation = { valid: boolean; errors: string[]; score: number }
-export type GeneratedGrid = { id: string; size?: number; columns: number; rows: number; difficulty: GridDifficulty; cells: GeneratedCell[]; words: PlacedWord[]; seed: number; version: string; validation: GridValidation }
+export type GeneratedGrid = { id: string; size?: number; columns: number; rows: number; difficulty: GridDifficulty; cells: GeneratedCell[]; words: PlacedWord[]; seed: number; version: string; validation: GridValidation; ombres?: true }
 
 type CatalogWord = { wordId?: string; answer: string; clue?: string; image?: ClueImage; direction: Direction; arrow?: ArrowDirection; clueCell: number[]; cells: number[][] }
 type CatalogGrid = GridDimensionsSource & { id: string; difficulty?: GridDifficulty; clueCells: number[][]; blockedCells?: number[][]; words: CatalogWord[]; theme?: string | null; dailyOnly?: boolean; ombres?: boolean }
