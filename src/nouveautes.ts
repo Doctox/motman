@@ -51,7 +51,16 @@ export type Rapport = {
    * à part (13/10/2026) : pour quand le propriétaire veut prévenir tout de suite.
    */
   immediat?: boolean
+  /**
+   * Une petite animation sous le texte (13/12/2026) : `ombres`, la bande-annonce
+   * des grilles des ombres (`src/menu/ApercuOmbres.tsx`).
+   */
+  apercu?: ApercuDeRapport
 }
+
+/** Les aperçus qu'un rapport peut porter : l'app sait dessiner chacun. */
+export const APERCUS_DE_RAPPORT = ['ombres'] as const
+export type ApercuDeRapport = typeof APERCUS_DE_RAPPORT[number]
 
 /** Un message de nouveauté : les rapports d'un créneau, publiés ensemble. */
 export type Nouveaute = {

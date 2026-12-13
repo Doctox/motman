@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  creneauDePublication, GENRES_DE_RAPPORT, HEURES_DE_PUBLICATION, horodatageParis, lireEntreesLues, momentParis, NOUVEAUTES_STORAGE_KEY,
+  APERCUS_DE_RAPPORT, creneauDePublication, GENRES_DE_RAPPORT, HEURES_DE_PUBLICATION, horodatageParis, lireEntreesLues, momentParis, NOUVEAUTES_STORAGE_KEY,
   nouveautesDesDernieres24h, nouveautesNonLues, nouveautesPubliees, RAPPORTS, type Rapport,
 } from './nouveautes'
 
@@ -173,6 +173,10 @@ describe('les rapports écrits', () => {
 
   it('n’ont qu’un genre que l’app sait dessiner', () => {
     for (const r of RAPPORTS) if (r.genre !== undefined) expect(GENRES_DE_RAPPORT).toContain(r.genre)
+  })
+
+  it('n’ont qu’un aperçu que l’app sait dessiner', () => {
+    for (const r of RAPPORTS) if (r.apercu !== undefined) expect(APERCUS_DE_RAPPORT).toContain(r.apercu)
   })
 
   it('restent courts : le joueur les lit entre deux parties', () => {

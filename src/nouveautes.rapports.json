@@ -429,5 +429,12 @@
     "ajoute": "2026-11-23T12:13",
     "titre": "Joue dès que la grille s’affiche",
     "texte": "Plus besoin d’attendre la fin de la lecture : pose ta première lettre quand tu veux, ton chrono part à ce moment-là."
+  },
+  {
+    "ajoute": "2026-12-13T15:45",
+    "titre": "Les grilles des ombres arrivent bientôt",
+    "texte": "Des grilles où chaque définition est une ombre. Petit à petit, les couleurs reviennent, une image après l’autre. Tu les croiseras en partie normale et En chaîne.",
+    "genre": "grilles",
+    "apercu": "ombres"
   }
 ]

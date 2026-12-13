@@ -145,3 +145,50 @@
 /* Animations coupées dans les réglages du jeu : la pastille ne bat plus. */
 html[data-motion="off"] .mm-pastille { animation: none; }
 html[data-motion="off"] .mm-nouveaute > button > svg { transition: none; }
+
+/* ── La bande-annonce des grilles des ombres (13/12/2026) ──
+   Quatre dessins en ombre noire qui reprennent leurs couleurs un par un, une
+   seule fois, puis s'arrêtent : aucun filtre animé sans fin. Les cases restent
+   claires en mode sombre, comme l'image d'une définition agrandie
+   (`.clue-popover-image`) : une ombre noire sur fond sombre ne se lirait pas. */
+.mm-apercu-ombres {
+  margin-top: 10px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  display: flex;
+  gap: 8px;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mm-apercu-ombres > span {
+  width: 52px;
+  height: 52px;
+  border-radius: 10px;
+  border: 1px solid var(--mm-line);
+  background: var(--mm-paper);
+  display: grid;
+  place-items: center;
+}
+[data-theme="dark"] .mm-apercu-ombres > span {
+  background: #f8f2e6;
+  border-color: #756e5f;
+}
+.mm-apercu-ombres img {
+  width: 36px;
+  height: 36px;
+  filter: brightness(0);
+  animation: mmOmbreEnCouleur .55s ease-out calc(.9s + var(--ordre) * .9s) 1 both;
+}
+@keyframes mmOmbreEnCouleur {
+  0% { filter: brightness(0); transform: scale(1); }
+  55% { transform: scale(1.14); }
+  100% { filter: brightness(1); transform: scale(1); }
+}
+/* Animations coupées : l'idée se lit quand même, deux ombres et deux dessins. */
+html[data-motion="off"] .mm-apercu-ombres img { animation: none; }
+html[data-motion="off"] .mm-apercu-ombres > span:nth-child(even) img { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mm-apercu-ombres img { animation: none; }
+  .mm-apercu-ombres > span:nth-child(even) img { filter: none; }
+}

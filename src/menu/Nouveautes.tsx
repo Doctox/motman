@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CalendarHeart, ChevronDown, LayoutGrid, Sparkles, Type, type LucideIcon } from 'lucide-react'
 import { marquerNouveauteLue, useNouveautes, type GenreDeRapport, type Nouveaute } from '../nouveautes'
+import { ApercuOmbres } from './ApercuOmbres'
 import './menu-nouveautes.css'
 
 // Chaque rapport porte une petite icône qui dit d'un coup d'œil de quoi il
@@ -63,6 +64,7 @@ function Message({ message, lu }: { message: Nouveaute; lu: boolean }) {
           <div>
             <strong>{rapport.titre}</strong>
             <p>{rapport.texte}</p>
+            {rapport.apercu === 'ombres' ? <ApercuOmbres /> : null}
           </div>
         </li>
       })}
@@ -83,6 +85,7 @@ export function RapportsDeNouveautes({ messages }: { messages: readonly Nouveaut
         <div>
           <strong>{rapport.titre}</strong>
           <p>{rapport.texte}</p>
+          {rapport.apercu === 'ombres' ? <ApercuOmbres /> : null}
         </div>
       </li>
     })}
