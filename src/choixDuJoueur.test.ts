@@ -17,10 +17,13 @@ import { ChoixDesGrilles } from './menu/ChoixDesGrilles'
 beforeEach(() => localStorage.clear())
 
 describe('le choix du joueur', () => {
-  it('tant que les grilles des ombres sont fermées, la recherche ne demande que des définitions', () => {
-    expect(GRILLES_DES_OMBRES_OUVERTES).toBe(false)
+  it('les grilles des ombres sont ouvertes depuis le premier lot (13/12/2026)', () => {
+    expect(GRILLES_DES_OMBRES_OUVERTES).toBe(true)
+  })
+
+  it('fermées, la recherche ne demande que des définitions', () => {
     retenirChoixDuJoueur('ombres')
-    expect(choixDuJoueur()).toBe('definitions')
+    expect(choixDuJoueur(false)).toBe('definitions')
   })
 
   it('ouvertes : les deux cases au premier lancement, puis ce qu’il a retenu', () => {

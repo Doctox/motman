@@ -93,14 +93,18 @@ describe('le dessin envoyé', () => {
 describe('le catalogue réel (ou la fixture en CI), tel que le serveur l’envoie', () => {
   it('aucun mot illustré ne laisse lire sa réponse', () => {
     const fuites: string[] = []
-    for (const grille of grids) {
-      const publique = publicGrid(grille)
+    // Une grille des ombres part en ombres, puis en couleurs une image après l'autre :
+    // les deux formes sont lues. L'ombre porte en plus `ombre: true`, qui ne dit rien.
+    const formes = (grille: (typeof grids)[number]) => grille.ombres === true
+      ? [{ publique: publicGrid(grille), champs: 'alt,asset,ombre' }, { publique: publicGrid(grille, 'tout'), champs: 'alt,asset' }]
+      : [{ publique: publicGrid(grille), champs: 'alt,asset' }]
+    for (const grille of grids) for (const { publique, champs } of formes(grille)) {
       const reponses = new Map(grille.words.map((mot, index) => [mot.wordId ?? `${grille.id}:word:${index}`, mot.answer]))
       for (const cellule of publique.cells) {
         for (const entree of (cellule.entries ?? []) as Array<{ wordId: string; text: string; image?: Record<string, string> }>) {
           if (!entree.image) continue
           const reponse = reponses.get(entree.wordId) ?? ''
-          if (Object.keys(entree.image).sort().join() !== 'alt,asset') fuites.push(`${entree.wordId} : champs ${Object.keys(entree.image).join(',')}`)
+          if (Object.keys(entree.image).sort().join() !== champs) fuites.push(`${entree.wordId} : champs ${Object.keys(entree.image).join(',')}`)
           if (entree.text) fuites.push(`${entree.wordId} : texte « ${entree.text} » sous une image`)
           // Le libellé neutre est le même pour tous : qu'il contienne « AGE » (IMAGE) ne dit rien.
           if (entree.image.alt !== ALT_NEUTRE && contientReponse(entree.image.alt, reponse)) fuites.push(`${entree.wordId} : alt « ${entree.image.alt} »`)

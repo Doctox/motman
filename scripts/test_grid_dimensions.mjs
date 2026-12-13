@@ -54,7 +54,9 @@ try {
   // de structure qui suivent restent bloquants partout.
   if (reel) {
     const attendus = [
-      ['version', catalog.version, 48],
+      ['version', catalog.version, 49],
+      // v49 (13/12) : les grilles des ombres, 243 grilles dont chaque définition est une image
+      // (1 469 dessins), dans le tirage normal et au défi du mercredi et du dimanche.
       // v48 (16/11) : grilles à thème plus faciles, 143 définitions réécrites et 63 dessins
       // (aucune grille ne change).
       // v47 (16/11) : correctif du défi du 15/11, 40 définitions réécrites (aucune grille,
@@ -75,12 +77,12 @@ try {
       // EQUIPE/EQUIPER…). v38 (25/09) : trois thèmes neufs, Justice & Droit, Maison, Mer & Marine
       // (15 grilles à thème). v37 (23/09) : lot « normales-9 », 117 grilles de
       // rotation. v36 (22/09) : six thèmes neufs (30 grilles à thème).
-      // 262 en v35 → 292 → 409 → 424 → 539 → 904 → 914 → 1048 → 1200 → 1158.
-      ['grilles', catalog.grids.length, 1158],
+      // 262 en v35 → 292 → 409 → 424 → 539 → 904 → 914 → 1048 → 1200 → 1158 → 1401.
+      ['grilles', catalog.grids.length, 1401],
       // 413 en v35 ; les lots v36 à v38 en ont apporté 116, la v39 112 moins
       // les 11 des grilles retirées ; la v41, 224 ; la v42, 19 moins 15 ;
-      // la v43, 154 des lots, plus 236 moins 43 de la révision, moins 10 des grilles retirées ; la v44, 369 ; la v45, 710 de la revue moins 64 des grilles retirées ; la v46, 24 ; la v48, 63.
-      ['mots en image', catalog.grids.reduce((count, grid) => count + grid.words.filter(word => word.image).length, 0), 2297],
+      // la v43, 154 des lots, plus 236 moins 43 de la révision, moins 10 des grilles retirées ; la v44, 369 ; la v45, 710 de la revue moins 64 des grilles retirées ; la v46, 24 ; la v48, 63 ; la v49, 1 469 (grilles des ombres).
+      ['mots en image', catalog.grids.reduce((count, grid) => count + grid.words.filter(word => word.image).length, 0), 3766],
       // Les grilles à thème du défi du jour : 75 en v35, +30 en v36, +15 en v38, +165 en v41, +25 −15 en v42, +145 en v43.
       ['grilles réservées au défi du jour', catalog.grids.filter(grid => grid.dailyOnly).length, 440],
     ]

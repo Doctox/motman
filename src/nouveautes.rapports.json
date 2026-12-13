@@ -436,5 +436,18 @@
     "texte": "Des grilles où chaque définition est une ombre. Petit à petit, les couleurs reviennent, une image après l’autre. Tu les croiseras en partie normale et En chaîne.",
     "genre": "grilles",
     "apercu": "ombres"
+  },
+  {
+    "ajoute": "2026-12-13T19:54",
+    "titre": "Les grilles des ombres sont là",
+    "texte": "Chaque définition est une image en ombre, et une ombre reprend ses couleurs à chaque tour. Avant de jouer, coche « Ombres », « Définitions » ou les deux.",
+    "genre": "grilles",
+    "apercu": "ombres"
+  },
+  {
+    "ajoute": "2026-12-13T19:54",
+    "titre": "Un défi différent selon le jour",
+    "texte": "Le mardi et le vendredi, le défi du jour se joue En chaîne. Le mercredi et le dimanche, il est tout en ombres. Les autres jours, il garde son thème.",
+    "genre": "jeu"
   }
 ]

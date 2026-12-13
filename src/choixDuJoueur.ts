@@ -10,9 +10,11 @@ import { CHOIX_DE_GRILLES, CHOIX_DU_JOUEUR_PAR_DEFAUT, type ChoixDeGrilles, type
 // main : sans cet interrupteur, les cases paraîtraient avant les grilles, et
 // « Ombres » seules ne servirait que des définitions. Il s'ouvre dans le commit
 // qui intègre le premier lot de grilles des ombres.
+//
+// OUVERT le 13/12/2026, avec le premier lot (243 grilles, catalogue v49).
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const GRILLES_DES_OMBRES_OUVERTES = false
+export const GRILLES_DES_OMBRES_OUVERTES = true
 
 const CLE = 'motman-choix-grilles'
 

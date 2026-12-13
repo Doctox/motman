@@ -2,7 +2,7 @@
   "schema": "motman-daily-theme-schedule",
   "version": 1,
   "timezone": "Europe/Paris",
-  "_comment": "Calendrier généré par scripts/build_daily_calendar.mjs (catalogue v46) — rotation de 20 thèmes. Un thème n'est annoncé que sur une grille qui le porte ; une grille à thème (dailyOnly) ne sort jamais sans lui. Un jour sans thème sert une grille générique (theme:null). Le repli générique couvre les dates non listées.",
+  "_comment": "Calendrier généré par scripts/build_daily_calendar.mjs (catalogue v49) — rotation de 20 thèmes, semaine du défi (599 grilles En chaîne, 159 grilles des ombres, 55 mots de vidéo écartés). Un thème n'est annoncé que sur une grille qui le porte ; une grille à thème (dailyOnly) ne sort jamais sans lui. Un jour sans thème sert une grille générique (theme:null). Le repli générique couvre les dates non listées.",
   "days": [
     {
       "date": "2026-08-05",
@@ -798,1215 +798,1581 @@
     },
     {
       "date": "2026-12-15",
+      "gridId": "grille-7x8-01d9eae3c730",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2026-12-16",
+      "gridId": "ombres-7x8-058010745b48",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2026-12-17",
       "gridId": "motsaujourdhui-7x8-263416",
       "theme": "Mots d'aujourd'hui",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-16",
+      "date": "2026-12-18",
+      "gridId": "grille-7x8-012062e2f06e",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2026-12-19",
       "gridId": "enfants-7x8-24338f",
       "theme": "Enfants",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-17",
+      "date": "2026-12-20",
+      "gridId": "ombres-7x8-07d64acb3466",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2026-12-21",
       "gridId": "transportsmoteurs-7x8-398f3d",
       "theme": "Transports & Moteurs",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-18",
+      "date": "2026-12-22",
+      "gridId": "grille-7x8-00170c79472b",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2026-12-23",
+      "gridId": "ombres-7x8-075181a90e95",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2026-12-24",
       "gridId": "espace-7x8-1b5384",
       "theme": "Espace & Sciences",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-19",
+      "date": "2026-12-25",
+      "gridId": "grille-7x8-02800ad334c2",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2026-12-26",
       "gridId": "ecole-7x8-b9f188",
       "theme": "École & Lettres",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-20",
+      "date": "2026-12-27",
+      "gridId": "ombres-7x8-099ac35d87ad",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2026-12-28",
       "gridId": "legendesfrissons-7x8-1e4a58",
       "theme": "Légendes & Frissons",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-21",
+      "date": "2026-12-29",
+      "gridId": "grille-7x8-0061de6812cc",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2026-12-30",
+      "gridId": "ombres-7x8-0aa10670657f",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2026-12-31",
       "gridId": "culturepop-7x8-544b75",
       "theme": "Culture pop, Cinéma & Jeux vidéo",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-22",
+      "date": "2027-01-01",
+      "gridId": "grille-7x8-002dcb8c56ee",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-02",
       "gridId": "armee-7x8-b1f642",
       "theme": "Histoire & Guerres",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-23",
+      "date": "2027-01-03",
+      "gridId": "ombres-7x8-08af79d5b285",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-01-04",
       "gridId": "jeux-7x8-dfee6f",
       "theme": "Sport & Jeux",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-24",
+      "date": "2027-01-05",
+      "gridId": "grille-7x8-02f583dac37d",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-06",
+      "gridId": "ombres-7x8-088204d34cb4",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-01-07",
       "gridId": "emotions-7x8-2a798b",
       "theme": "Émotions & Sentiments",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-25",
+      "date": "2027-01-08",
+      "gridId": "grille-7x8-02efbf3cb271",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-09",
       "gridId": "justice-7x8-d74da8",
       "theme": "Police & Justice",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-26",
+      "date": "2027-01-10",
+      "gridId": "ombres-7x8-0477721071e1",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-01-11",
       "gridId": "mermarine-7x8-108bdd",
       "theme": "Mer & Marine",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-27",
+      "date": "2027-01-12",
+      "gridId": "grille-7x8-036e8572f1e3",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-13",
+      "gridId": "ombres-7x8-14d1b462ba1c",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-01-14",
       "gridId": "ateliermatieres-7x8-3b7e2e",
       "theme": "Atelier & Maison",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-28",
+      "date": "2027-01-15",
+      "gridId": "grille-7x8-00bdf13c0b3a",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-16",
       "gridId": "corpshumain-7x8-168afc",
       "theme": "Corps humain",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-29",
+      "date": "2027-01-17",
+      "gridId": "ombres-7x8-077d7a1e3301",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-01-18",
       "gridId": "argentbanque-7x8-3712d9",
       "theme": "Argent & Banque",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-30",
+      "date": "2027-01-19",
+      "gridId": "grille-7x8-043afa2324c5",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-20",
+      "gridId": "ombres-7x8-0363acc78d8b",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-01-21",
       "gridId": "boissons-7x8-f9fb93",
       "theme": "Cuisine & Boissons",
       "difficulty": "normal"
     },
     {
-      "date": "2026-12-31",
+      "date": "2027-01-22",
+      "gridId": "grille-7x8-038add9a6536",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-23",
       "gridId": "geographie-7x8-5fbbd4",
       "theme": "Nature & Paysages",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-01",
+      "date": "2027-01-24",
+      "gridId": "ombres-7x8-15a2cac76513",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-01-25",
       "gridId": "fetesmusique-7x8-114fc1",
       "theme": "Fêtes & Musique",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-02",
+      "date": "2027-01-26",
+      "gridId": "grille-7x8-051ddd0cedc3",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-27",
+      "gridId": "ombres-7x8-10e037c2c02c",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-01-28",
       "gridId": "animaux-7x8-3e39f7",
       "theme": "Animaux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-03",
+      "date": "2027-01-29",
+      "gridId": "grille-7x8-04f63c6e3f06",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-01-30",
       "gridId": "stars-7x8-2f20d6",
       "theme": "Stars",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-04",
+      "date": "2027-01-31",
+      "gridId": "ombres-7x8-0ba642aab01b",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-02-01",
       "gridId": "motsaujourdhui-7x8-2cecb2",
       "theme": "Mots d'aujourd'hui",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-05",
+      "date": "2027-02-02",
+      "gridId": "grille-7x8-070bea267317",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-02-03",
+      "gridId": "ombres-7x8-0776be6322fb",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-02-04",
       "gridId": "enfants-7x8-2f67d5",
       "theme": "Enfants",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-06",
+      "date": "2027-02-05",
+      "gridId": "grille-7x8-0808ee678ed6",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-02-06",
       "gridId": "transportsmoteurs-7x8-3e4075",
       "theme": "Transports & Moteurs",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-07",
+      "date": "2027-02-07",
+      "gridId": "ombres-7x8-18ee0f236a28",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-02-08",
       "gridId": "espace-7x8-1f07ed",
       "theme": "Espace & Sciences",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-08",
+      "date": "2027-02-09",
+      "gridId": "grille-7x8-03adf60a85c2",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-02-10",
+      "gridId": "ombres-7x8-0ad1d06bfd76",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-02-11",
       "gridId": "ecolelettres-7x8-00b92a",
       "theme": "École & Lettres",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-09",
+      "date": "2027-02-12",
+      "gridId": "grille-7x8-04c0cc68fac7",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-02-13",
       "gridId": "legendesfrissons-7x8-1f3609",
       "theme": "Légendes & Frissons",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-10",
+      "date": "2027-02-14",
+      "gridId": "ombres-7x8-1e72095fd567",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-02-15",
       "gridId": "culturepop-7x8-55a748",
       "theme": "Culture pop, Cinéma & Jeux vidéo",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-11",
+      "date": "2027-02-16",
+      "gridId": "grille-7x8-0893b16ed99a",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-02-17",
+      "gridId": "ombres-7x8-1acd8ccb159a",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-02-18",
       "gridId": "histoire-7x8-97b9bb",
       "theme": "Histoire & Guerres",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-12",
+      "date": "2027-02-19",
+      "gridId": "grille-7x8-0873598f4edd",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-02-20",
       "gridId": "sport-7x8-4fca6d",
       "theme": "Sport & Jeux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-13",
+      "date": "2027-02-21",
+      "gridId": "ombres-7x8-214c528b278e",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-02-22",
       "gridId": "emotions-7x8-2aaede",
       "theme": "Émotions & Sentiments",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-14",
+      "date": "2027-02-23",
+      "gridId": "grille-7x8-09b1a52d1e06",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-02-24",
+      "gridId": "ombres-7x8-2522427c02c8",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-02-25",
       "gridId": "justice-7x8-5dea4e",
       "theme": "Police & Justice",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-15",
+      "date": "2027-02-26",
+      "gridId": "grille-7x8-00bdc678b5bd",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-02-27",
       "gridId": "mermarine-7x8-13604a",
       "theme": "Mer & Marine",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-16",
+      "date": "2027-02-28",
+      "gridId": "ombres-7x8-16dc1e151cda",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-01",
       "gridId": "ateliermatieres-7x8-3d37e1",
       "theme": "Atelier & Maison",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-17",
+      "date": "2027-03-02",
+      "gridId": "grille-7x8-0a348fc83d7a",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-03",
+      "gridId": "ombres-7x8-242141f9574b",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-04",
       "gridId": "corpshumain-7x8-20c46a",
       "theme": "Corps humain",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-18",
+      "date": "2027-03-05",
+      "gridId": "grille-7x8-0a33b653842f",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-06",
       "gridId": "argentbanque-7x8-3d4ce2",
       "theme": "Argent & Banque",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-19",
+      "date": "2027-03-07",
+      "gridId": "ombres-7x8-0346d064a5aa",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-08",
       "gridId": "cuisine-7x8-4b60e6",
       "theme": "Cuisine & Boissons",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-20",
+      "date": "2027-03-09",
+      "gridId": "grille-7x8-04e88a42f647",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-10",
+      "gridId": "ombres-7x8-2b08fbaf34ea",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-11",
       "gridId": "geographie-7x8-936e06",
       "theme": "Nature & Paysages",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-21",
+      "date": "2027-03-12",
+      "gridId": "grille-7x8-0760a118bf83",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-13",
       "gridId": "fetesmusique-7x8-153cb7",
       "theme": "Fêtes & Musique",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-22",
+      "date": "2027-03-14",
+      "gridId": "ombres-7x8-168e138b4f49",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-15",
       "gridId": "animaux-7x8-498959",
       "theme": "Animaux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-23",
+      "date": "2027-03-16",
+      "gridId": "grille-7x8-0acb0b5274a1",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-17",
+      "gridId": "ombres-7x8-2118689c4dd1",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-18",
       "gridId": "stars-7x8-2fd46f",
       "theme": "Stars",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-24",
+      "date": "2027-03-19",
+      "gridId": "grille-7x8-0af4aa580e15",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-20",
       "gridId": "motsaujourdhui-7x8-2d1513",
       "theme": "Mots d'aujourd'hui",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-25",
+      "date": "2027-03-21",
+      "gridId": "ombres-7x8-2eea9204bf85",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-22",
       "gridId": "enfants-7x8-3a054d",
       "theme": "Enfants",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-26",
+      "date": "2027-03-23",
+      "gridId": "grille-7x8-085f263c6934",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-24",
+      "gridId": "ombres-7x8-2d8e0336e6d2",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-25",
       "gridId": "transportsmoteurs-7x8-42b1bd",
       "theme": "Transports & Moteurs",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-27",
+      "date": "2027-03-26",
+      "gridId": "grille-7x8-032b40600591",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-27",
       "gridId": "espace-7x8-206fc7",
       "theme": "Espace & Sciences",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-28",
+      "date": "2027-03-28",
+      "gridId": "ombres-7x8-39a64021b210",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-03-29",
       "gridId": "ecolelettres-7x8-1c0c12",
       "theme": "École & Lettres",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-29",
+      "date": "2027-03-30",
+      "gridId": "grille-7x8-0c521a26b532",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-03-31",
+      "gridId": "ombres-7x8-2a6f96a8edf6",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-01",
       "gridId": "legendesfrissons-7x8-26fd3c",
       "theme": "Légendes & Frissons",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-30",
+      "date": "2027-04-02",
+      "gridId": "grille-7x8-0ae41fd98553",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-04-03",
       "gridId": "culturepop-7x8-635fd2",
       "theme": "Culture pop, Cinéma & Jeux vidéo",
       "difficulty": "normal"
     },
     {
-      "date": "2027-01-31",
+      "date": "2027-04-04",
+      "gridId": "ombres-7x8-3a4eabbc3a74",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-05",
       "gridId": "histoire-7x8-addcf0",
       "theme": "Histoire & Guerres",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-01",
+      "date": "2027-04-06",
+      "gridId": "grille-7x8-02505182bf97",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-04-07",
+      "gridId": "ombres-7x8-31b629efb369",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-08",
       "gridId": "sport-7x8-7c3baf",
       "theme": "Sport & Jeux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-02",
+      "date": "2027-04-09",
+      "gridId": "grille-7x8-0d193ff83392",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-04-10",
       "gridId": "emotions-7x8-2fccaf",
       "theme": "Émotions & Sentiments",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-03",
+      "date": "2027-04-11",
+      "gridId": "ombres-7x8-1800284bf9f2",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-12",
       "gridId": "justice-7x8-61c1ab",
       "theme": "Police & Justice",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-04",
+      "date": "2027-04-13",
+      "gridId": "grille-7x8-0e15b93ec6b3",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-04-14",
+      "gridId": "ombres-7x8-3f06a079a653",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-15",
       "gridId": "mermarine-7x8-165c32",
       "theme": "Mer & Marine",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-05",
+      "date": "2027-04-16",
+      "gridId": "grille-7x8-0d64b08cc560",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-04-17",
       "gridId": "ateliermatieres-7x8-3f0399",
       "theme": "Atelier & Maison",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-06",
+      "date": "2027-04-18",
+      "gridId": "ombres-7x8-37272b3a767f",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-19",
       "gridId": "corpshumain-7x8-2951a6",
       "theme": "Corps humain",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-07",
+      "date": "2027-04-20",
+      "gridId": "grille-7x8-08e944cb3f1d",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-04-21",
+      "gridId": "ombres-7x8-3bbc506d8e2a",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-22",
       "gridId": "argentbanque-7x8-53fa38",
       "theme": "Argent & Banque",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-08",
+      "date": "2027-04-23",
+      "gridId": "grille-7x8-0a8ce119d6ec",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-04-24",
       "gridId": "cuisine-7x8-66ddde",
       "theme": "Cuisine & Boissons",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-09",
+      "date": "2027-04-25",
+      "gridId": "ombres-7x8-41c52b813db4",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-26",
       "gridId": "geographie-7x8-ba94e6",
       "theme": "Nature & Paysages",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-10",
+      "date": "2027-04-27",
+      "gridId": "grille-7x8-0e6cd2c459da",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-04-28",
+      "gridId": "ombres-7x8-2d67366fe756",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-04-29",
       "gridId": "fetesmusique-7x8-17cb28",
       "theme": "Fêtes & Musique",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-11",
+      "date": "2027-04-30",
+      "gridId": "grille-7x8-0b325f202e3a",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-01",
       "gridId": "animaux-7x8-4bcdf3",
       "theme": "Animaux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-12",
+      "date": "2027-05-02",
+      "gridId": "ombres-7x8-3f2f68717d82",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-03",
       "gridId": "stars-7x8-3ee348",
       "theme": "Stars",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-13",
+      "date": "2027-05-04",
+      "gridId": "grille-7x8-0e3f2e75b21e",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-05",
+      "gridId": "ombres-7x8-305659d25760",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-06",
       "gridId": "motsaujourdhui-7x8-3042b3",
       "theme": "Mots d'aujourd'hui",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-14",
+      "date": "2027-05-07",
+      "gridId": "grille-7x8-10473fa775ba",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-08",
       "gridId": "enfants-7x8-4adf1d",
       "theme": "Enfants",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-15",
+      "date": "2027-05-09",
+      "gridId": "ombres-7x8-46707e692d0e",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-10",
       "gridId": "transportsmoteurs-7x8-4a9f0f",
       "theme": "Transports & Moteurs",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-16",
+      "date": "2027-05-11",
+      "gridId": "grille-7x8-0ccc74634eb2",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-12",
+      "gridId": "ombres-7x8-361c0be3fe41",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-13",
       "gridId": "espace-7x8-331c8c",
       "theme": "Espace & Sciences",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-17",
+      "date": "2027-05-14",
+      "gridId": "grille-7x8-0e969693986d",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-15",
       "gridId": "ecolelettres-7x8-2b1c70",
       "theme": "École & Lettres",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-18",
+      "date": "2027-05-16",
+      "gridId": "ombres-7x8-4a3719b7e6af",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-17",
       "gridId": "legendesfrissons-7x8-27bdc4",
       "theme": "Légendes & Frissons",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-19",
+      "date": "2027-05-18",
+      "gridId": "grille-7x8-118b88e6ac1f",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-19",
+      "gridId": "ombres-7x8-3d52070368d6",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-20",
       "gridId": "culturepop-7x8-659a73",
       "theme": "Culture pop, Cinéma & Jeux vidéo",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-20",
+      "date": "2027-05-21",
+      "gridId": "grille-7x8-0f2e9a4f2d05",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-22",
       "gridId": "histoire-7x8-c948b2",
       "theme": "Histoire & Guerres",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-21",
+      "date": "2027-05-23",
+      "gridId": "ombres-7x8-4e86d19f7a0e",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-24",
       "gridId": "sport-7x8-820321",
       "theme": "Sport & Jeux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-22",
+      "date": "2027-05-25",
+      "gridId": "grille-7x8-129eab99b4ef",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-26",
+      "gridId": "ombres-7x8-4da30ca92d82",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-27",
       "gridId": "emotions-7x8-33e2a1",
       "theme": "Émotions & Sentiments",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-23",
+      "date": "2027-05-28",
+      "gridId": "grille-7x8-121b22dbf4ce",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-05-29",
       "gridId": "justice-7x8-afe6dc",
       "theme": "Police & Justice",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-24",
+      "date": "2027-05-30",
+      "gridId": "ombres-7x8-541e220bb094",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-05-31",
       "gridId": "mermarine-7x8-25c331",
       "theme": "Mer & Marine",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-25",
+      "date": "2027-06-01",
+      "gridId": "grille-7x8-1411a60d8aec",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-02",
+      "gridId": "ombres-7x8-49e5ac9e2599",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-06-03",
       "gridId": "ateliermatieres-7x8-45ae87",
       "theme": "Atelier & Maison",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-26",
+      "date": "2027-06-04",
+      "gridId": "grille-7x8-0a3d72362e28",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-05",
       "gridId": "corpshumain-7x8-39deb7",
       "theme": "Corps humain",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-27",
+      "date": "2027-06-06",
+      "gridId": "ombres-7x8-5a2da8c54631",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-06-07",
       "gridId": "argentbanque-7x8-5ccffb",
       "theme": "Argent & Banque",
       "difficulty": "normal"
     },
     {
-      "date": "2027-02-28",
+      "date": "2027-06-08",
+      "gridId": "grille-7x8-135e5c3a3a5a",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-09",
+      "gridId": "ombres-7x8-620cd44bcea2",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-06-10",
       "gridId": "cuisine-7x8-6fa245",
       "theme": "Cuisine & Boissons",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-01",
+      "date": "2027-06-11",
+      "gridId": "grille-7x8-104fa7ca64f3",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-12",
       "gridId": "jardin-7x8-271347",
       "theme": "Nature & Paysages",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-02",
+      "date": "2027-06-13",
+      "gridId": "ombres-7x8-58e97068d19b",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-06-14",
       "gridId": "fetesmusique-7x8-1c307b",
       "theme": "Fêtes & Musique",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-03",
+      "date": "2027-06-15",
+      "gridId": "grille-7x8-1547af3a4279",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-16",
+      "gridId": "ombres-7x8-56a6c6d4fb5f",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-06-17",
       "gridId": "animaux-7x8-5eb5a4",
       "theme": "Animaux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-04",
+      "date": "2027-06-18",
+      "gridId": "grille-7x8-14f5e1051aa6",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-19",
       "gridId": "stars-7x8-4be3ab",
       "theme": "Stars",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-05",
+      "date": "2027-06-20",
+      "gridId": "ombres-7x8-67165d49cc9b",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-06-21",
       "gridId": "motsaujourdhui-7x8-4b4139",
       "theme": "Mots d'aujourd'hui",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-06",
+      "date": "2027-06-22",
+      "gridId": "grille-7x8-0e33b31ccead",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-23",
+      "gridId": "ombres-7x8-597ce8825f5c",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-06-24",
       "gridId": "enfants-7x8-51233d",
       "theme": "Enfants",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-07",
+      "date": "2027-06-25",
+      "gridId": "grille-7x8-15a85062ad26",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-26",
       "gridId": "transportsmoteurs-7x8-538194",
       "theme": "Transports & Moteurs",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-08",
+      "date": "2027-06-27",
+      "gridId": "ombres-7x8-684ee5b01890",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-06-28",
       "gridId": "espace-7x8-3e620b",
       "theme": "Espace & Sciences",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-09",
+      "date": "2027-06-29",
+      "gridId": "grille-7x8-112165eb49a5",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-06-30",
+      "gridId": "ombres-7x8-696bb516e04c",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-01",
       "gridId": "ecolelettres-7x8-5dac86",
       "theme": "École & Lettres",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-10",
+      "date": "2027-07-02",
+      "gridId": "grille-7x8-157579607f53",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-03",
       "gridId": "legendesfrissons-7x8-62687d",
       "theme": "Légendes & Frissons",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-11",
+      "date": "2027-07-04",
+      "gridId": "ombres-7x8-6783d2ea4453",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-05",
       "gridId": "culturepop-7x8-698c23",
       "theme": "Culture pop, Cinéma & Jeux vidéo",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-12",
+      "date": "2027-07-06",
+      "gridId": "grille-7x8-1717130f1399",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-07",
+      "gridId": "ombres-7x8-652b0e419323",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-08",
       "gridId": "histoire-7x8-e7b7d0",
       "theme": "Histoire & Guerres",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-13",
+      "date": "2027-07-09",
+      "gridId": "grille-7x8-16fdba0cc354",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-10",
       "gridId": "sport-7x8-f82f32",
       "theme": "Sport & Jeux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-14",
+      "date": "2027-07-11",
+      "gridId": "ombres-7x8-5b002a0a4ccd",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-12",
       "gridId": "emotions-7x8-431c82",
       "theme": "Émotions & Sentiments",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-15",
+      "date": "2027-07-13",
+      "gridId": "grille-7x8-13f6652313ff",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-14",
+      "gridId": "ombres-7x8-6b062eba52d7",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-15",
       "gridId": "justice-7x8-b367f3",
       "theme": "Police & Justice",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-16",
+      "date": "2027-07-16",
+      "gridId": "grille-7x8-16085dd1b1c9",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-17",
       "gridId": "mermarine-7x8-2b7482",
       "theme": "Mer & Marine",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-17",
+      "date": "2027-07-18",
+      "gridId": "ombres-7x8-3cf5bef39d2a",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-19",
       "gridId": "ateliermatieres-7x8-48c355",
       "theme": "Atelier & Maison",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-18",
+      "date": "2027-07-20",
+      "gridId": "grille-7x8-16b476b83629",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-21",
+      "gridId": "ombres-7x8-3f26b5c4e208",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-22",
       "gridId": "corpshumain-7x8-68a499",
       "theme": "Corps humain",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-19",
+      "date": "2027-07-23",
+      "gridId": "grille-7x8-191e418bfa54",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-24",
       "gridId": "argentbanque-7x8-604957",
       "theme": "Argent & Banque",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-20",
+      "date": "2027-07-25",
+      "gridId": "ombres-7x8-6f36e988f7cc",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-26",
       "gridId": "gastronomie-7x8-0912bc",
       "theme": "Cuisine & Boissons",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-21",
+      "date": "2027-07-27",
+      "gridId": "grille-7x8-16365d00d3ee",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-28",
+      "gridId": "ombres-7x8-6c8486fcff57",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-07-29",
       "gridId": "jardin-7x8-3491a4",
       "theme": "Nature & Paysages",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-22",
+      "date": "2027-07-30",
+      "gridId": "grille-7x8-184b33b87e91",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-07-31",
       "gridId": "fetesmusique-7x8-1fff1f",
       "theme": "Fêtes & Musique",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-23",
+      "date": "2027-08-01",
+      "gridId": "ombres-7x8-678599ea5c4c",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-08-02",
       "gridId": "animaux-7x8-601ef4",
       "theme": "Animaux",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-24",
+      "date": "2027-08-03",
+      "gridId": "grille-7x8-18bf5ba3e10e",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-08-04",
+      "gridId": "ombres-7x8-6fa76d10fc17",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-08-05",
       "gridId": "stars-7x8-556aa4",
       "theme": "Stars",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-25",
+      "date": "2027-08-06",
+      "gridId": "grille-7x8-1a5375a8951b",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-08-07",
       "gridId": "motsaujourdhui-7x8-56fc60",
       "theme": "Mots d'aujourd'hui",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-26",
+      "date": "2027-08-08",
+      "gridId": "ombres-7x8-76e4d21bcdac",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
+    },
+    {
+      "date": "2027-08-09",
       "gridId": "enfants-7x8-51a7e5",
       "theme": "Enfants",
       "difficulty": "normal"
     },
     {
-      "date": "2027-03-27",
-      "gridId": "transportsmoteurs-7x8-5a762c",
-      "theme": "Transports & Moteurs",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-03-28",
-      "gridId": "espace-7x8-3fcd38",
-      "theme": "Espace & Sciences",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-03-29",
-      "gridId": "ecolelettres-7x8-89c25b",
-      "theme": "École & Lettres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-03-30",
-      "gridId": "legendesfrissons-7x8-647c76",
-      "theme": "Légendes & Frissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-03-31",
-      "gridId": "culturepop-7x8-72d86b",
-      "theme": "Culture pop, Cinéma & Jeux vidéo",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-01",
-      "gridId": "histoireguerres-7x8-195332",
-      "theme": "Histoire & Guerres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-02",
-      "gridId": "sport-7x8-1efbd1",
-      "theme": "Sport & Jeux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-03",
-      "gridId": "emotions-7x8-46259f",
-      "theme": "Émotions & Sentiments",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-04",
-      "gridId": "justice-7x8-d74da8",
-      "theme": "Police & Justice",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-05",
-      "gridId": "mermarine-7x8-4f7ebf",
-      "theme": "Mer & Marine",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-06",
-      "gridId": "ateliermatieres-7x8-55b74b",
-      "theme": "Atelier & Maison",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-07",
-      "gridId": "corpshumain-7x8-745c17",
-      "theme": "Corps humain",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-08",
-      "gridId": "argentbanque-7x8-86cedf",
-      "theme": "Argent & Banque",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-09",
-      "gridId": "gastronomie-7x8-2c1202",
-      "theme": "Cuisine & Boissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-10",
-      "gridId": "jardin-7x8-bd4315",
-      "theme": "Nature & Paysages",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-11",
-      "gridId": "fetesmusique-7x8-418718",
-      "theme": "Fêtes & Musique",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-12",
-      "gridId": "animaux-7x8-616c70",
-      "theme": "Animaux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-13",
-      "gridId": "stars-7x8-58dc72",
-      "theme": "Stars",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-14",
-      "gridId": "motsaujourdhui-7x8-570c59",
-      "theme": "Mots d'aujourd'hui",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-15",
-      "gridId": "enfants-7x8-5f092c",
-      "theme": "Enfants",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-16",
-      "gridId": "transportsmoteurs-7x8-79a47d",
-      "theme": "Transports & Moteurs",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-17",
-      "gridId": "espace-7x8-792dfa",
-      "theme": "Espace & Sciences",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-18",
-      "gridId": "ecolelettres-7x8-954c66",
-      "theme": "École & Lettres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-19",
-      "gridId": "legendesfrissons-7x8-6c7699",
-      "theme": "Légendes & Frissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-20",
-      "gridId": "culturepop-7x8-818476",
-      "theme": "Culture pop, Cinéma & Jeux vidéo",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-21",
-      "gridId": "histoireguerres-7x8-3b0947",
-      "theme": "Histoire & Guerres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-22",
-      "gridId": "jeux-7x8-52dad4",
-      "theme": "Sport & Jeux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-23",
-      "gridId": "emotions-7x8-4a17a5",
-      "theme": "Émotions & Sentiments",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-24",
-      "gridId": "justice-7x8-5dea4e",
-      "theme": "Police & Justice",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-25",
-      "gridId": "mermarine-7x8-54174e",
-      "theme": "Mer & Marine",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-26",
-      "gridId": "ateliermatieres-7x8-69a5e5",
-      "theme": "Atelier & Maison",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-27",
-      "gridId": "corpshumain-7x8-7e7f9c",
-      "theme": "Corps humain",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-28",
-      "gridId": "argentbanque-7x8-9446fb",
-      "theme": "Argent & Banque",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-29",
-      "gridId": "gastronomie-7x8-325685",
-      "theme": "Cuisine & Boissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-04-30",
-      "gridId": "arbresforet-7x8-0c816e",
-      "theme": "Nature & Paysages",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-01",
-      "gridId": "fetesmusique-7x8-6e7cc9",
-      "theme": "Fêtes & Musique",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-02",
-      "gridId": "animaux-7x8-69ed2c",
-      "theme": "Animaux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-03",
-      "gridId": "stars-7x8-6d2ba7",
-      "theme": "Stars",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-04",
-      "gridId": "motsaujourdhui-7x8-62c65f",
-      "theme": "Mots d'aujourd'hui",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-05",
-      "gridId": "enfants-7x8-6cc27a",
-      "theme": "Enfants",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-06",
-      "gridId": "transportsmoteurs-7x8-8c629f",
-      "theme": "Transports & Moteurs",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-07",
-      "gridId": "espace-7x8-800a84",
-      "theme": "Espace & Sciences",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-08",
-      "gridId": "ecolelettres-7x8-96e2f6",
-      "theme": "École & Lettres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-09",
-      "gridId": "legendesfrissons-7x8-6f65ce",
-      "theme": "Légendes & Frissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-10",
-      "gridId": "culturepop-7x8-9e40d7",
-      "theme": "Culture pop, Cinéma & Jeux vidéo",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-11",
-      "gridId": "histoireguerres-7x8-3fd0d2",
-      "theme": "Histoire & Guerres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-12",
-      "gridId": "jeux-7x8-b84e4c",
-      "theme": "Sport & Jeux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-13",
-      "gridId": "emotions-7x8-4b8205",
-      "theme": "Émotions & Sentiments",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-14",
-      "gridId": "justice-7x8-61c1ab",
-      "theme": "Police & Justice",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-15",
-      "gridId": "mermarine-7x8-57efb7",
-      "theme": "Mer & Marine",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-16",
-      "gridId": "ateliermatieres-7x8-780ba1",
-      "theme": "Atelier & Maison",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-17",
-      "gridId": "corpshumain-7x8-80c9d0",
-      "theme": "Corps humain",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-18",
-      "gridId": "argentbanque-7x8-958d4d",
-      "theme": "Argent & Banque",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-19",
-      "gridId": "gastronomie-7x8-395536",
-      "theme": "Cuisine & Boissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-20",
-      "gridId": "geographie-7x8-055018",
-      "theme": "Nature & Paysages",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-21",
-      "gridId": "fetesmusique-7x8-8d93dc",
-      "theme": "Fêtes & Musique",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-22",
-      "gridId": "animaux-7x8-73fab4",
-      "theme": "Animaux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-23",
-      "gridId": "stars-7x8-a19ef0",
-      "theme": "Stars",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-24",
-      "gridId": "motsaujourdhui-7x8-6b408f",
-      "theme": "Mots d'aujourd'hui",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-25",
-      "gridId": "enfants-7x8-7414f9",
-      "theme": "Enfants",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-26",
-      "gridId": "transportsmoteurs-7x8-911fb7",
-      "theme": "Transports & Moteurs",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-27",
-      "gridId": "espace-7x8-8f3f1d",
-      "theme": "Espace & Sciences",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-28",
-      "gridId": "ecolelettres-7x8-98ca13",
-      "theme": "École & Lettres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-29",
-      "gridId": "legendesfrissons-7x8-78aa19",
-      "theme": "Légendes & Frissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-30",
-      "gridId": "culturepop-7x8-9fc43b",
-      "theme": "Culture pop, Cinéma & Jeux vidéo",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-05-31",
-      "gridId": "histoireguerres-7x8-4c0833",
-      "theme": "Histoire & Guerres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-01",
-      "gridId": "jeux-7x8-b893a0",
-      "theme": "Sport & Jeux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-02",
-      "gridId": "emotions-7x8-759686",
-      "theme": "Émotions & Sentiments",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-03",
-      "gridId": "justice-7x8-afe6dc",
-      "theme": "Police & Justice",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-04",
-      "gridId": "mermarine-7x8-615ad3",
-      "theme": "Mer & Marine",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-05",
-      "gridId": "ateliermatieres-7x8-78f66d",
-      "theme": "Atelier & Maison",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-06",
-      "gridId": "corpshumain-7x8-83e6af",
-      "theme": "Corps humain",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-07",
-      "gridId": "argentbanque-7x8-97fdb3",
-      "theme": "Argent & Banque",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-08",
-      "gridId": "gastronomie-7x8-48a15a",
-      "theme": "Cuisine & Boissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-09",
-      "gridId": "jardin-7x8-024208",
-      "theme": "Nature & Paysages",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-10",
-      "gridId": "fetesmusique-7x8-afbc13",
-      "theme": "Fêtes & Musique",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-11",
-      "gridId": "animaux-7x8-835762",
-      "theme": "Animaux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-12",
-      "gridId": "stars-7x8-a3db79",
-      "theme": "Stars",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-13",
-      "gridId": "motsaujourdhui-7x8-7e205d",
-      "theme": "Mots d'aujourd'hui",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-14",
-      "gridId": "enfants-7x8-787bdb",
-      "theme": "Enfants",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-15",
-      "gridId": "transportsmoteurs-7x8-981f1b",
-      "theme": "Transports & Moteurs",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-16",
-      "gridId": "espace-7x8-905e87",
-      "theme": "Espace & Sciences",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-17",
-      "gridId": "ecolelettres-7x8-ac4daa",
-      "theme": "École & Lettres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-18",
-      "gridId": "legendesfrissons-7x8-ab4948",
-      "theme": "Légendes & Frissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-19",
-      "gridId": "culturepop-7x8-a56116",
-      "theme": "Culture pop, Cinéma & Jeux vidéo",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-20",
-      "gridId": "histoireguerres-7x8-5c98ba",
-      "theme": "Histoire & Guerres",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-21",
-      "gridId": "jeux-7x8-ca693f",
-      "theme": "Sport & Jeux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-22",
-      "gridId": "emotions-7x8-7711fa",
-      "theme": "Émotions & Sentiments",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-23",
-      "gridId": "justice-7x8-b367f3",
-      "theme": "Police & Justice",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-24",
-      "gridId": "mermarine-7x8-6477f8",
-      "theme": "Mer & Marine",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-25",
-      "gridId": "ateliermatieres-7x8-921cd3",
-      "theme": "Atelier & Maison",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-26",
-      "gridId": "corpshumain-7x8-890306",
-      "theme": "Corps humain",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-27",
-      "gridId": "argentbanque-7x8-9edcbb",
-      "theme": "Argent & Banque",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-28",
-      "gridId": "gastronomie-7x8-5debc6",
-      "theme": "Cuisine & Boissons",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-29",
-      "gridId": "arbresforet-7x8-2700b0",
-      "theme": "Nature & Paysages",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-06-30",
-      "gridId": "fetesmusique-7x8-b87111",
-      "theme": "Fêtes & Musique",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-07-01",
-      "gridId": "animaux-7x8-86eb37",
-      "theme": "Animaux",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-07-02",
-      "gridId": "stars-7x8-a4cd7f",
-      "theme": "Stars",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-07-03",
-      "gridId": "motsaujourdhui-7x8-869876",
-      "theme": "Mots d'aujourd'hui",
-      "difficulty": "normal"
-    },
-    {
-      "date": "2027-07-04",
-      "gridId": "enfants-7x8-8041f0",
-      "theme": "Enfants",
-      "difficulty": "normal"
+      "date": "2027-08-10",
+      "gridId": "grille-7x8-1b62f1bf66fb",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "chaine"
+    },
+    {
+      "date": "2027-08-11",
+      "gridId": "ombres-7x8-73a2e3b3bb3e",
+      "theme": null,
+      "difficulty": "normal",
+      "regle": "ombres"
     }
   ]
 }

@@ -249,7 +249,7 @@ export function DailyChallengeHero({ onPlay, onOpenRanking, discret = false }: {
           du jour est là — hors ligne, on ne promet pas « le premier ». */}
       {classement.day === day ? <p className="mm-daily-note mm-daily-invite">{phraseDesJoueursDuJour(classement.total)}</p> : null}
       {freezes > 0 ? <p className="mm-daily-note"><Snowflake aria-hidden="true" />{freezes} gel{freezes > 1 ? 's' : ''} de série en réserve</p> : null}
-      {discret ? <p className="mm-daily-note mm-daily-apres">Après ta première partie : une grille à thème par jour, une seule tentative.</p> : null}
+      {discret ? <p className="mm-daily-note mm-daily-apres">Après ta première partie : un défi par jour, une seule tentative.</p> : null}
       <button type="button" className={`mm-daily-cta${discret ? ' is-secondary' : ''}`} onClick={() => setAvertir(true)} aria-label={`Relever le défi du jour${pourLecteur}. ${streakLabel(streak)}.`}>
         <Grid2x2Check aria-hidden="true" />Relever le défi <ChevronRight aria-hidden="true" />
       </button>
