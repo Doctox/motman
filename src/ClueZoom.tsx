@@ -62,7 +62,11 @@ export function ClueZoom({ entry, origine = null, onClose, longueur = 0, enHaut 
       <button data-dialog-autofocus className="clue-popover-close" type="button" aria-label="Fermer la définition" onClick={fermer}><X /></button>
       <span className="clue-popover-direction">{direction}<b aria-hidden="true">{arrow}</b>{longueur ? <span className="clue-popover-length">· {longueur} lettres</span> : null}</span>
       {entry.image
-        ? <div className="clue-popover-image"><img src={assetUrl(entry.image.asset)} alt={entry.image.alt} /></div>
+        ? <div className="clue-popover-image">
+          <img src={assetUrl(entry.image.asset)} alt={entry.image.alt} />
+          {/* Une ombre qui se remplit : son calque de couleur par-dessus (src/calqueDeCouleur.ts). */}
+          {entry.image.ombre && entry.image.couleur ? <img src={assetUrl(entry.image.couleur)} alt="" aria-hidden="true" /> : null}
+        </div>
         : <strong>{entry.text}</strong>}
     </section>
   </div>

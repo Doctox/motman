@@ -80,7 +80,7 @@ const TITRE_DE_LA_REGLE: Record<RegleDuJour | 'aucune', string> = {
 /** La règle du jour, en une ligne, avant de se lancer. */
 const REGLE_EN_CLAIR: Record<RegleDuJour, string> = {
   chaine: `${SECONDES_DU_TOUR_DE_CHAINE} s pour poser le plus de lettres · une erreur et ça passe`,
-  ombres: 'Des images en ombre · une reprend sa couleur à chaque tour',
+  ombres: 'Des images en ombre · leurs couleurs remontent à chaque tour',
 }
 
 function streakLabel(streak: number): string {

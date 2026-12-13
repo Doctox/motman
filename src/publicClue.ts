@@ -15,6 +15,8 @@
 // bien réintroduire un champ bavard : il ne quittera plus le serveur.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import { calqueDeCouleur } from './calqueDeCouleur.ts'
+
 export const ALT_NEUTRE = 'Définition en image'
 
 /** Lettres seules, sans accents ni casse : « Porte d’entrée » → PORTEDENTREE. */
@@ -109,7 +111,8 @@ export function dessinPublic(asset: string, reponse: string): string {
 // dessin partirait quand même, lisible dans la réponse réseau, et sa description
 // avec. Le serveur envoie donc un AUTRE dessin, où chaque couleur devient l'encre
 // de l'ombre, et une description qui ne dit rien. La couleur ne quitte le serveur
-// qu'au tour où l'image se révèle (match-api/matchGrid.ts, `motsEnCouleur`).
+// que par morceaux, à mesure que l'image se remplit (match-api/matchGrid.ts,
+// `remplissageDesImages`, et src/calqueDeCouleur.ts).
 //
 // Les masques restent tels quels : ils se lisent à la luminance, les noircir
 // effacerait ce qu'ils découpent. Une image matricielle glissée dans le SVG est
@@ -162,15 +165,36 @@ export function dessinEnOmbre(asset: string, reponse: string): string {
   }
 }
 
-export type ImagePublique = { asset: string; alt: string; ombre?: true }
+/**
+ * Le calque de couleur d'une ombre remplie à `pourcent` depuis le bas (src/calqueDeCouleur.ts),
+ * nettoyé comme `dessinPublic`. Vide si le dessin ne se lit pas : l'ombre reste seule.
+ */
+export function dessinEnPartie(asset: string, reponse: string, pourcent: number): string {
+  const entete = PREFIXE_SVG.exec(asset)
+  if (!entete) return ''
+  const base64 = /;base64/i.test(entete[1] ?? '')
+  const donnees = asset.slice(entete[0].length)
+  try {
+    const svg = base64 ? decoderBase64(donnees) : decodeURIComponent(donnees)
+    const calque = calqueDeCouleur(nettoyerSvg(svg, reponse), pourcent / 100)
+    return calque ? `${entete[0]}${base64 ? encoderBase64(calque) : encodeURIComponent(calque)}` : ''
+  } catch {
+    return ''
+  }
+}
+
+/** Une ombre en train de se remplir porte aussi son calque de couleur et sa part, en pour cent. */
+export type ImagePublique = { asset: string; alt: string; ombre?: true; couleur?: string; remplissage?: number }
 
 /** Le dessin d'un mot tel qu'il part au téléphone. `enOmbre` : son ombre seulement (grilles des ombres). */
-export function publicClueImage(image: unknown, reponse: string, enOmbre = false): ImagePublique | undefined {
+export function publicClueImage(image: unknown, reponse: string, enOmbre = false, remplissage = 0): ImagePublique | undefined {
   const bloc = image && typeof image === 'object' ? image as { asset?: unknown; alt?: unknown } : null
   if (!bloc || typeof bloc.asset !== 'string' || !bloc.asset) return undefined
   if (enOmbre) {
     const ombre = dessinEnOmbre(bloc.asset, reponse)
-    return ombre ? { asset: ombre, alt: ALT_DE_L_OMBRE, ombre: true } : undefined
+    if (!ombre) return undefined
+    const couleur = remplissage > 0 && remplissage < 100 ? dessinEnPartie(bloc.asset, reponse, remplissage) : ''
+    return couleur ? { asset: ombre, alt: ALT_DE_L_OMBRE, ombre: true, couleur, remplissage } : { asset: ombre, alt: ALT_DE_L_OMBRE, ombre: true }
   }
   const asset = dessinPublic(bloc.asset, reponse)
   if (!asset) return undefined

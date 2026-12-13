@@ -13,7 +13,7 @@
 import { MATCH_STATE_CONFLICT_CODE } from '../../../src/matchConflict.ts'
 import { loadPublicProfile, loadPublicProfiles, type PublicPlayerProfile } from '../_shared/publicProfiles.ts'
 import type { AdminClient } from '../_shared/supabaseClients.ts'
-import { cleDeGrille, motsEnCouleur, publicGrid } from './matchGrid.ts'
+import { cleDeGrille, publicGrid, remplissageDesImages } from './matchGrid.ts'
 import type { Bot, CatalogGrid, MatchRow } from './matchModel.ts'
 import { currentPresenceDeadline } from './matchTurns.ts'
 import { botTurnDelayMs, heureDeLaLettreDuBot } from './botDelay.ts'
@@ -63,8 +63,8 @@ export async function view(
   const { data: readySession } = row.ranked_ready_session_id
     ? await admin.from('server_ranked_ready_sessions').select('expires_at').eq('id', row.ranked_ready_session_id).maybeSingle()
     : { data: null }
-  // GRILLES DES OMBRES : une image de plus en couleur à chaque tour (matchGrid.ts).
-  const enCouleur = grid?.ombres ? motsEnCouleur(grid, { id: row.id, turnNumber: row.turn_number, finie: row.status === 'finished', board: state.board }) : undefined
+  // GRILLES DES OMBRES : les images se remplissent de couleur, tour après tour (matchGrid.ts).
+  const remplissage = grid?.ombres ? remplissageDesImages(grid, { id: row.id, turnNumber: row.turn_number, finie: row.status === 'finished', board: state.board }) : undefined
   const { data: rankedRating } = row.mode === 'ranked' && row.status === 'finished'
     ? await admin.from('ranked_rating_events')
       .select('points_before,points_after,points_delta,placement_number,sans_points')
@@ -134,10 +134,10 @@ export async function view(
     // 30 s où les deux joueurs acceptent, la grille partait déjà : un joueur
     // averti la lisait avant l'autre, et refusait sans frais si elle ne lui
     // plaisait pas. Elle arrive avec la partie, une fois acceptée.
-    ...(grid && row.status !== 'pending' ? { grid: publicGrid(grid, enCouleur) } : {}),
+    ...(grid && row.status !== 'pending' ? { grid: publicGrid(grid, remplissage) } : {}),
     // En chaîne, le téléphone renvoie cette clé pour ne pas recevoir la grille à chaque
     // lettre ; une grille des ombres change à chaque tour, la clé le dit (index.ts).
-    ...(grid && enCouleur && row.status !== 'pending' ? { cleDeGrille: cleDeGrille(grid, enCouleur) } : {}),
+    ...(grid && remplissage && row.status !== 'pending' ? { cleDeGrille: cleDeGrille(grid, remplissage) } : {}),
   }
 }
 

@@ -9,7 +9,7 @@ export type ArrowDirection = 'right' | 'down' | 'downright' | 'rightdown'
 export type GridDifficulty = 'easy' | 'normal' | 'hard'
 // Ce que le serveur envoie d'une image (src/publicClue.ts) : source et licence restent au catalogue.
 /** `ombre` : l'ombre du dessin seulement, sa couleur viendra à son tour (grilles des ombres). */
-export type ClueImage = { asset: string; alt: string; source?: string; license?: string; ombre?: true }
+export type ClueImage = { asset: string; alt: string; source?: string; license?: string; ombre?: true; couleur?: string; remplissage?: number }
 export type PlacedWord = { answer: string; clue: string; image?: ClueImage; difficulty: 1 | 2 | 3; theme: string; id: string; row: number; col: number; direction: Direction }
 export type ClueEntry = { text: string; image?: ClueImage; direction: Direction; arrow: ArrowDirection; wordId: string }
 export type GeneratedCell =

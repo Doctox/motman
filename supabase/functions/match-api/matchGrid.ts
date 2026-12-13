@@ -85,36 +85,49 @@ export function ruleGrid(grid: CatalogGrid): GameRuleGrid {
   return { columns, rows, cells, words }
 }
 
+/** Ce qu'une image regagne de couleur à chaque tour, en pour cent (décidé le 13/12/2026). */
+export const REMPLISSAGE_PAR_TOUR = 20
+
 /**
- * GRILLES DES OMBRES (13/12/2026) : les mots dont l'image a repris sa couleur.
+ * GRILLES DES OMBRES (13/12/2026) : combien chaque image a repris de couleur, en pour cent.
  *
- * Un de plus à chaque tour, quel que soit le joueur qui l'a joué, dans un ordre tiré
- * de la partie : le même pour les deux joueurs, et pas celui de la grille. Un mot
- * trouvé se montre en couleur tout de suite : ses lettres sont déjà sur le plateau.
- * Toutes, une fois la partie finie.
+ * À chaque tour, quel que soit le joueur qui l'a joué, une image de plus commence à se
+ * remplir depuis le bas, et celles déjà commencées gagnent 20 % : chacune est en couleur
+ * cinq tours après avoir commencé. L'ordre est tiré de la partie : le même pour les deux
+ * joueurs, et pas celui de la grille. Un mot trouvé se montre en couleur tout de suite :
+ * ses lettres sont déjà sur le plateau. Toutes, une fois la partie finie. Une image
+ * absente de la liste est encore toute en ombre.
  */
-export function motsEnCouleur(grid: CatalogGrid, partie: { id: string; turnNumber: number; finie: boolean; board: State['board'] }): ReadonlySet<string> | 'tout' {
+export function remplissageDesImages(grid: CatalogGrid, partie: { id: string; turnNumber: number; finie: boolean; board: State['board'] }): ReadonlyMap<string, number> | 'tout' {
   if (partie.finie) return 'tout'
   const { columns, words } = ruleGrid(grid)
   // `ruleGrid` donne toujours au mot l'identifiant que `publicGrid` envoie.
   const ids = words.map(mot => String(mot.id))
   const ordre = [...ids].sort((gauche, droite) => (fnv1a(`${partie.id}:ombre:${gauche}`) - fnv1a(`${partie.id}:ombre:${droite}`)) || (gauche < droite ? -1 : 1))
-  const enCouleur = new Set<string>(ordre.slice(0, Math.max(0, partie.turnNumber - 1)))
-  words.forEach((mot, rang) => { if (mot.cells?.every(([row, col]) => partie.board[String(row * columns + col)])) enCouleur.add(ids[rang]) })
-  return enCouleur
+  const remplissage = new Map<string, number>()
+  ordre.forEach((id, rang) => {
+    const part = Math.min(100, REMPLISSAGE_PAR_TOUR * (partie.turnNumber - 1 - rang))
+    if (part > 0) remplissage.set(id, part)
+  })
+  words.forEach((mot, rang) => { if (mot.cells?.every(([row, col]) => partie.board[String(row * columns + col)])) remplissage.set(ids[rang], 100) })
+  return remplissage
 }
 
-/** Ce qui change la grille publique d'une partie des ombres : le téléphone qui a cette clé a la bonne. */
-export function cleDeGrille(grid: CatalogGrid, enCouleur: ReadonlySet<string> | 'tout'): string {
-  return `${grid.id}:${enCouleur === 'tout' ? 'tout' : enCouleur.size}`
+/**
+ * Ce qui change la grille publique d'une partie des ombres : le téléphone qui a cette clé
+ * a la bonne. Les parts ne font que croître : leur somme change dès que l'une change.
+ */
+export function cleDeGrille(grid: CatalogGrid, remplissage: ReadonlyMap<string, number> | 'tout'): string {
+  return `${grid.id}:${remplissage === 'tout' ? 'tout' : [...remplissage.values()].reduce((somme, part) => somme + part, 0)}`
 }
 
 /**
  * La grille telle que le téléphone la voit : sans solutions. Une grille des ombres
- * n'envoie que l'ombre des images qui ne sont pas dans `enCouleur` — par défaut,
- * aucune : un appel qui l'oublierait ne laisse rien fuir.
+ * n'envoie que l'ombre des images absentes de `remplissage` — par défaut, toutes : un
+ * appel qui l'oublierait ne laisse rien fuir. Une image en train de se remplir envoie
+ * son ombre et les seuls morceaux de couleur sous la ligne (src/calqueDeCouleur.ts).
  */
-export function publicGrid(grid: CatalogGrid, enCouleur: ReadonlySet<string> | 'tout' = new Set()) {
+export function publicGrid(grid: CatalogGrid, remplissage: ReadonlyMap<string, number> | 'tout' = new Map()) {
   const { columns, rows } = dimensions(grid)
   const ombres = grid.ombres === true
   const cells: Array<Record<string, unknown>> = Array.from({ length: columns * rows }, () => ({ kind: 'clue', entries: [] }))
@@ -135,8 +148,8 @@ export function publicGrid(grid: CatalogGrid, enCouleur: ReadonlySet<string> | '
     }
     const entries = Array.isArray(clue.entries) ? clue.entries as unknown[] : []
     // Le dessin et une description sans la réponse, rien d'autre (src/publicClue.ts).
-    const enOmbre = ombres && enCouleur !== 'tout' && !enCouleur.has(id)
-    const image = publicClueImage(word.image, word.answer, enOmbre)
+    const part = !ombres || remplissage === 'tout' ? 100 : (remplissage.get(id) ?? 0)
+    const image = publicClueImage(word.image, word.answer, part < 100, part)
     const text = publicClueText(word)
     entries.push({ text, image, direction: word.direction, arrow: word.arrow ?? (word.direction === 'across' ? 'right' : 'down'), wordId: id })
     clue.entries = entries

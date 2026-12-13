@@ -434,13 +434,21 @@ html:not(.native-runtime) .board .clue.double-clue .clue-entry:not(.image-entry)
 
 /* LES GRILLES DES OMBRES (13/12/2026). L'image se pose sur une tuile claire, en mode sombre
    aussi : une ombre noire sur une case sombre ne se lirait pas (comme la bande-annonce et
-   l'image agrandie). Quand elle reprend sa couleur, un fondu, une seule fois. */
+   l'image agrandie). Sa couleur se pose par-dessus, en calque, et monte depuis le bas d'un
+   cran à chaque tour : une fois, sans boucle. Remplie, elle gonfle un instant. */
 .board .clue .clue-entry.is-ombres .clue-image{box-sizing:border-box;padding:2px;border-radius:6px;background:#f8f2e6;box-shadow:inset 0 0 0 1px #756e5f40}
 [data-theme="dark"] .board .clue .clue-entry.is-ombres .clue-image{box-shadow:inset 0 0 0 1px #756e5f}
-.board .clue .clue-image.se-revele{animation:ombreEnCouleur .55s ease-out 1 both}
-@keyframes ombreEnCouleur{
-  0%{filter:brightness(0) saturate(.9) contrast(.96);transform:scale(1)}
-  55%{transform:scale(1.14)}
-  100%{filter:brightness(1) saturate(.9) contrast(.96);transform:scale(1)}
+.board .clue .image-entry > .clue-image{grid-area:1/1}
+.board .clue .clue-entry.is-ombres .clue-image-couleur{background:none;box-shadow:none}
+.board .clue .clue-image.se-remplit{animation:ombreSeRemplit .6s ease-out 1 both}
+.board .clue .clue-image.se-remplit.est-pleine{animation:ombreSeRemplitEnEntier .7s ease-out 1 both}
+@keyframes ombreSeRemplit{
+  from{clip-path:inset(var(--depuis) 0 0 0)}
+  to{clip-path:inset(var(--jusqua) 0 0 0)}
 }
-html[data-motion="off"] .board .clue .clue-image.se-revele{animation:none}
+@keyframes ombreSeRemplitEnEntier{
+  0%{clip-path:inset(var(--depuis) 0 0 0);transform:scale(1)}
+  70%{clip-path:inset(0 0 0 0);transform:scale(1.12)}
+  100%{clip-path:inset(0 0 0 0);transform:scale(1)}
+}
+html[data-motion="off"] .board .clue .clue-image.se-remplit{animation:none}

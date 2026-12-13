@@ -440,7 +440,7 @@
   {
     "ajoute": "2026-12-13T19:54",
     "titre": "Les grilles des ombres sont là",
-    "texte": "Chaque définition est une image en ombre, et une ombre reprend ses couleurs à chaque tour. Avant de jouer, coche « Ombres », « Définitions » ou les deux.",
+    "texte": "Chaque définition est une image en ombre. À chaque tour, les couleurs remontent un peu, et une nouvelle image commence à se remplir. Avant de jouer, coche « Ombres », « Définitions » ou les deux.",
     "genre": "grilles",
     "apercu": "ombres"
   },

@@ -258,7 +258,7 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
   const opponentNameRef = useRef('Ton adversaire')
   const hintRequestingRef = useRef(false)
   const loadedGridId = useRef<string | null>(null)
-  // Grille des ombres : la même grille, une image de plus en couleur à chaque tour.
+  // Grille des ombres : la même grille, des images un peu plus en couleur à chaque tour.
   const cleDeGrilleChargee = useRef<string | null>(null)
 
   const assignedToMe = match?.status === 'active' && !match.pause && match.currentPlayerId === playerId
@@ -330,6 +330,13 @@ export function MultiplayerGameScreen({ matchId, onExit, onHome, onEpicerie, onP
     const merged = current?.id === next.id ? { ...freshest, board: { ...current.board, ...next.board } } : freshest
     matchRef.current = merged
     setMatch(merged)
+    // Grille des ombres : la réponse à son propre coup porte déjà les images du tour
+    // suivant. Sans ce rechargement, le sondage d'après répond « rien de neuf », et
+    // l'écran de celui qui vient de jouer gardait ses images d'avant un tour de plus.
+    if (freshest === next && next.grid && next.cleDeGrille && loadedGridId.current === next.gridId && next.cleDeGrille !== cleDeGrilleChargee.current) {
+      cleDeGrilleChargee.current = next.cleDeGrille
+      setGrid(next.grid)
+    }
   }
 
   const showEffect = (effect: Omit<ScoreEffect, 'id'>) => {

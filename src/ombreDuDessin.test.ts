@@ -83,7 +83,8 @@ describe('l’ombre d’un SVG', () => {
 })
 
 describe('l’image à l’écran', () => {
-  function monte(image: { asset: string; alt: string; ombre?: true }) {
+  type Image = { asset: string; alt: string; ombre?: true; couleur?: string; remplissage?: number }
+  function monte(image: Image) {
     ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
     const hote = document.createElement('div')
     document.body.append(hote)
@@ -91,28 +92,59 @@ describe('l’image à l’écran', () => {
     act(() => racine.render(createElement(ImageDeLaDefinition, { image })))
     return {
       hote,
-      rerend: (suivante: { asset: string; alt: string; ombre?: true }) => act(() => racine.render(createElement(ImageDeLaDefinition, { image: suivante }))),
+      images: () => [...hote.querySelectorAll('img')].map(img => ({ classe: img.className, src: img.getAttribute('src'), style: img.getAttribute('style') ?? '' })),
+      rerend: (suivante: Image) => act(() => racine.render(createElement(ImageDeLaDefinition, { image: suivante }))),
+      finit: () => act(() => { hote.querySelector('.clue-image-couleur')?.dispatchEvent(new Event('animationend', { bubbles: true })) }),
       demonte: () => act(() => racine.unmount()),
     }
   }
   const ombre = { asset: 'data:image/svg+xml,ombre', alt: ALT_DE_L_OMBRE, ombre: true as const }
+  const aDemi = (part: number) => ({ ...ombre, couleur: `data:image/svg+xml,calque-${part}`, remplissage: part })
   const couleur = { asset: 'data:image/svg+xml,couleur', alt: 'Un chat' }
 
   it('déjà en couleur à l’ouverture : aucun effet', () => {
-    const { hote, demonte } = monte(couleur)
-    expect(hote.querySelector('img')?.className).toBe('clue-image')
+    const { images, demonte } = monte(couleur)
+    expect(images()).toEqual([{ classe: 'clue-image', src: 'data:image/svg+xml,couleur', style: '' }])
     demonte()
   })
 
-  it('l’ombre qui reprend sa couleur se révèle une fois, et le reste aux rendus suivants', () => {
-    const { hote, rerend, demonte } = monte(ombre)
-    expect(hote.querySelector('img')?.className).toBe('clue-image is-ombre')
-    rerend(couleur)
-    expect(hote.querySelector('img')?.className).toBe('clue-image se-revele')
-    expect(hote.querySelector('img')?.getAttribute('alt')).toBe('Un chat')
+  it('déjà à demi remplie à l’ouverture : le calque sur l’ombre, sans effet', () => {
+    const { images, demonte } = monte(aDemi(40))
+    expect(images().map(image => image.classe)).toEqual(['clue-image is-ombre', 'clue-image clue-image-couleur'])
+    demonte()
+  })
+
+  it('à chaque tour, la couleur monte du niveau d’avant au nouveau, une fois', () => {
+    const { images, rerend, finit, demonte } = monte(ombre)
+    expect(images().map(image => image.classe)).toEqual(['clue-image is-ombre'])
+    rerend(aDemi(20))
+    expect(images()[1]).toEqual({ classe: 'clue-image clue-image-couleur se-remplit', src: 'data:image/svg+xml,calque-20', style: '--depuis: 100%; --jusqua: 80%;' })
     // Le chrono fait rendre le plateau sans cesse : l'effet ne doit pas s'interrompre.
-    rerend({ ...couleur })
-    expect(hote.querySelector('img')?.className).toBe('clue-image se-revele')
+    rerend(aDemi(20))
+    expect(images()[1].classe).toBe('clue-image clue-image-couleur se-remplit')
+    finit()
+    expect(images()[1]).toEqual({ classe: 'clue-image clue-image-couleur', src: 'data:image/svg+xml,calque-20', style: '' })
+    rerend(aDemi(40))
+    expect(images()[1].style).toBe('--depuis: 80%; --jusqua: 60%;')
+    demonte()
+  })
+
+  it('remplie, elle finit de monter sur son ombre, puis reste seule', () => {
+    const { images, rerend, finit, demonte } = monte(aDemi(80))
+    rerend(couleur)
+    expect(images()).toEqual([
+      { classe: 'clue-image is-ombre', src: 'data:image/svg+xml,ombre', style: '' },
+      { classe: 'clue-image clue-image-couleur se-remplit est-pleine', src: 'data:image/svg+xml,couleur', style: '--depuis: 20%; --jusqua: 0%;' },
+    ])
+    finit()
+    expect(images()).toEqual([{ classe: 'clue-image', src: 'data:image/svg+xml,couleur', style: '' }])
+    demonte()
+  })
+
+  it('un mot trouvé d’un coup : sa couleur monte de tout en bas', () => {
+    const { images, rerend, demonte } = monte(ombre)
+    rerend(couleur)
+    expect(images()[1].style).toBe('--depuis: 100%; --jusqua: 0%;')
     demonte()
   })
 })

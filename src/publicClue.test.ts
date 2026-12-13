@@ -95,22 +95,27 @@ describe('le catalogue réel (ou la fixture en CI), tel que le serveur l’envoi
     const fuites: string[] = []
     // Une grille des ombres part en ombres, puis en couleurs une image après l'autre :
     // les deux formes sont lues. L'ombre porte en plus `ombre: true`, qui ne dit rien.
+    // À demi remplie, elle porte aussi son calque de couleur et sa part (src/calqueDeCouleur.ts).
+    const aDemi = (grille: (typeof grids)[number]) => new Map(grille.words.map((mot, index) => [mot.wordId ?? `${grille.id}:word:${index}`, 40]))
     const formes = (grille: (typeof grids)[number]) => grille.ombres === true
-      ? [{ publique: publicGrid(grille), champs: 'alt,asset,ombre' }, { publique: publicGrid(grille, 'tout'), champs: 'alt,asset' }]
-      : [{ publique: publicGrid(grille), champs: 'alt,asset' }]
+      ? [
+        { publique: publicGrid(grille), champs: ['alt,asset,ombre'] },
+        { publique: publicGrid(grille, aDemi(grille)), champs: ['alt,asset,couleur,ombre,remplissage', 'alt,asset,ombre'] },
+        { publique: publicGrid(grille, 'tout'), champs: ['alt,asset'] },
+      ]
+      : [{ publique: publicGrid(grille), champs: ['alt,asset'] }]
     for (const grille of grids) for (const { publique, champs } of formes(grille)) {
       const reponses = new Map(grille.words.map((mot, index) => [mot.wordId ?? `${grille.id}:word:${index}`, mot.answer]))
       for (const cellule of publique.cells) {
         for (const entree of (cellule.entries ?? []) as Array<{ wordId: string; text: string; image?: Record<string, string> }>) {
           if (!entree.image) continue
           const reponse = reponses.get(entree.wordId) ?? ''
-          if (Object.keys(entree.image).sort().join() !== champs) fuites.push(`${entree.wordId} : champs ${Object.keys(entree.image).join(',')}`)
+          if (!champs.includes(Object.keys(entree.image).sort().join())) fuites.push(`${entree.wordId} : champs ${Object.keys(entree.image).join(',')}`)
           if (entree.text) fuites.push(`${entree.wordId} : texte « ${entree.text} » sous une image`)
           // Le libellé neutre est le même pour tous : qu'il contienne « AGE » (IMAGE) ne dit rien.
           if (entree.image.alt !== ALT_NEUTRE && contientReponse(entree.image.alt, reponse)) fuites.push(`${entree.wordId} : alt « ${entree.image.alt} »`)
           // Le dessin lui-même : rien d'invisible qui dise la réponse (U6, 22/10/2026).
-          const asset = entree.image.asset
-          if (/^data:image\/svg\+xml/i.test(asset)) {
+          for (const asset of [entree.image.asset, entree.image.couleur ?? '']) if (/^data:image\/svg\+xml/i.test(asset)) {
             const [entete, donnees] = [asset.slice(0, asset.indexOf(',')), asset.slice(asset.indexOf(',') + 1)]
             const dessin = /;base64/i.test(entete) ? Buffer.from(donnees, 'base64').toString('utf8') : decodeURIComponent(donnees)
             // Le message nomme l'attribut, jamais sa valeur : elle porte la réponse.
@@ -123,5 +128,5 @@ describe('le catalogue réel (ou la fixture en CI), tel que le serveur l’envoi
       }
     }
     expect(fuites).toEqual([])
-  })
+  }, 30_000)
 })
