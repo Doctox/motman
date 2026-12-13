@@ -39,6 +39,8 @@ export type AtomicMatchResult = {
   readySessionId?: string
   closedNormalMatchIds?: Array<string | null>
   match?: MatchRow
+  /** File normale : les cases « Ombres » / « Définitions » du candidat (20261213200000). */
+  choixGrilles?: string
 }
 
 export class MatchStateConflictError extends Error {
@@ -452,6 +454,21 @@ export async function atomicResult(
   if (error) throw error
   if (!data || typeof data !== 'object') throw new Error('Transition atomique invalide.')
   return data as AtomicMatchResult
+}
+
+/**
+ * `server_matchmake_atomic` avec les cases « Ombres » / « Définitions » (20261213200000).
+ * Déployée AVANT cette migration, match-api retombe sur l'ancienne signature : sinon
+ * PostgREST ne trouverait pas la fonction (PGRST202) et plus personne n'aurait de partie.
+ */
+export async function appelerLaFile(admin: AdminClient, parametres: Record<string, unknown> & { p_choix_grilles: ChoixDeGrilles }): Promise<AtomicMatchResult> {
+  const reponse = await admin.rpc('server_matchmake_atomic', parametres)
+  if ((reponse.error as { code?: string } | null)?.code === 'PGRST202') {
+    const anciens: Record<string, unknown> = { ...parametres }
+    delete anciens.p_choix_grilles
+    return atomicResult(admin.rpc('server_matchmake_atomic', anciens))
+  }
+  return atomicResult(Promise.resolve(reponse))
 }
 
 export async function persist(admin: AdminClient, row: MatchRow) {

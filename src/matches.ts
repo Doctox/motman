@@ -1,5 +1,7 @@
 import type { SocialUser } from './social'
 import type { GeneratedGrid } from './generator'
+import { choixDuJoueur } from './choixDuJoueur'
+import type { ChoixDeGrilles } from './grillesOmbres'
 import { hasSupabaseSession } from './supabaseClient'
 import { FUNCTION_TIMEOUT_MS, invokeSupabaseFunction, RELANCES_FIN_DE_TOUR, RELANCES_LETTRE, type Relances } from './supabaseFunctions'
 import type { EnDirect } from './game/lettresEnDirect'
@@ -226,9 +228,14 @@ export async function loadMatchLobby(playerId: string): Promise<MatchLobbyState>
   return supabaseMatch<MatchLobbyState>('state')
 }
 
-/** Le rythme choisi, tel que le serveur le lit : une chaîne, c'est du temps limité de variante `chaine`. */
-function corpsDuRythme(rythme: RythmeChoisi): { pace: MatchPace; variante?: MatchVariante } {
-  return rythme === 'chaine' ? { pace: 'realtime', variante: 'chaine' } : { pace: rythme }
+/**
+ * Le rythme choisi, tel que le serveur le lit : une chaîne, c'est du temps limité de variante
+ * `chaine`. Avec les cases « Définitions » / « Ombres » du joueur (src/choixDuJoueur.ts) : la
+ * file n'apparie que deux choix qui se recoupent, et la grille se tire dans leur part commune.
+ */
+function corpsDuRythme(rythme: RythmeChoisi): { pace: MatchPace; variante?: MatchVariante; choixGrilles: ChoixDeGrilles } {
+  const choixGrilles = choixDuJoueur()
+  return rythme === 'chaine' ? { pace: 'realtime', variante: 'chaine', choixGrilles } : { pace: rythme, choixGrilles }
 }
 
 export async function createInstantMatch(playerId: string, targetId: string, rythme: RythmeChoisi, theme?: string): Promise<MatchLobbyState> {

@@ -26,6 +26,8 @@ export type InvitationRow = {
   variante?: Variante
   /** MotMan+ : l'invitation porte sur ce thème (matchPlus.ts). */
   theme?: string | null
+  /** Les cases « Ombres » / « Définitions » de celui qui invite (20261213200000). */
+  choix_grilles?: string | null
   status: string
   expires_at: string
 }

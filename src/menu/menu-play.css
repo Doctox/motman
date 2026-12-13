@@ -343,3 +343,23 @@ html[data-motion="off"] .mm-search-respire i{animation:none;opacity:.6}
 .mm-play-card .mm-pace-choice.is-trois>button{padding-inline:4px}
 .mm-play-card .mm-pace-choice.is-trois strong{font-size:0.8125rem;line-height:1.15}
 .mm-play-card .mm-pace-choice.is-trois small{font-size:0.65625rem}
+
+/* LES CASES « DÉFINITIONS » / « OMBRES » (13/12/2026). Deux cases côte à côte, au-dessus des
+   cartes Normal et En chaîne, et dans la carte Amis. Une case carrée, pas un bouton de rythme :
+   on peut en cocher deux. */
+.mm-choix-grilles{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
+.mm-play-card .mm-choix-grilles{margin:8px 0 0}
+.mm-choix-grilles>button{min-height:52px;padding:8px 10px;display:grid;grid-template-columns:22px minmax(0,1fr);gap:9px;align-items:center;border:1px solid #d8ccb4;border-radius:14px;background:var(--mm-paper);color:var(--mm-ink);text-align:left;cursor:pointer;transition:border-color .16s ease,background .16s ease}
+.mm-choix-grilles>button>span:last-child{display:grid;gap:1px;min-width:0}
+.mm-choix-grilles strong{font:800 0.875rem 'DM Sans',sans-serif}
+.mm-choix-grilles small{font-size:0.71875rem;color:var(--mm-muted)}
+.mm-choix-grilles-case{width:22px;height:22px;display:grid;place-items:center;border:2px solid #b9ab8f;border-radius:6px;background:#fffdf8}
+.mm-choix-grilles-case svg{width:15px;height:15px;stroke-width:3}
+.mm-choix-grilles>button.active{border-color:#5b8d77;background:linear-gradient(180deg,#f1f7ee,#e7f1e7);color:#114d40}
+.mm-choix-grilles>button.active .mm-choix-grilles-case{border-color:#2f6b55;background:#2f6b55;color:#fff}
+@media (hover:hover) and (pointer:fine){.mm-choix-grilles>button:hover{border-color:#bba86f}}
+[data-theme="dark"] .mm-choix-grilles>button{background:linear-gradient(180deg,#273832,#202e29);border-color:#53665e;color:#e8f3ec}
+[data-theme="dark"] .mm-choix-grilles small{color:#b7c7bf}
+[data-theme="dark"] .mm-choix-grilles-case{background:#1b2723;border-color:#7d9488}
+[data-theme="dark"] .mm-choix-grilles>button.active{background:linear-gradient(180deg,#315f50,#244b40);border-color:#7dae96;color:#f3eee1}
+[data-theme="dark"] .mm-choix-grilles>button.active .mm-choix-grilles-case{background:#9fd3b8;border-color:#9fd3b8;color:#173129}

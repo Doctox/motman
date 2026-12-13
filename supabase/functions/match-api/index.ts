@@ -37,7 +37,8 @@ import { brouillonRecevable, lettresDuBrouillon, lettresEnDirect, lireBrouillon,
 import { notifyCurrentTurn, notifyFriendInvitation, notifyInvitationAccepted } from './matchNotifications.ts'
 import { getGrid, gridLoader, matchConflictResponse, profile, view, type GridLoader } from './matchView.ts'
 import { AUTOMATIC_SUBMIT_GRACE_MS, resolveMatchRow } from './matchResolve.ts'
-import { atomicResult, botSkillForLevel, createBot, createMatch, forceDuProchainAdversaire, MatchStateConflictError, persist, playerLevel, ThemeSansGrilleError, playersBlocked, prepareAtomicMatch, resolveAtomicGridCollision } from './matchSetup.ts'
+import { appelerLaFile, atomicResult, botSkillForLevel, createBot, createMatch, forceDuProchainAdversaire, MatchStateConflictError, persist, playerLevel, ThemeSansGrilleError, playersBlocked, prepareAtomicMatch, resolveAtomicGridCollision } from './matchSetup.ts'
+import { choixCommun, CHOIX_DU_SERVEUR_PAR_DEFAUT, lireChoixDeGrilles } from '../../../src/grillesOmbres.ts'
 import { loadDailyLeaderboard } from './dailyLeaderboard.ts'
 import { loadPlayerStats } from './playerStats.ts'
 import { advanceRankedSearch, rankedLeaderboard, rankedSnapshot } from './ranked.ts'
@@ -320,7 +321,7 @@ Deno.serve(async request => {
       // tirée au sort : un joueur de niveau 8 pouvait tomber sur un expert,
       // exactement dans la partie qu'il croyait jouer contre quelqu'un.
       // Le niveau est lu une fois, pas une fois par recherche.
-      const enAttente = (searches ?? []) as { id: string; pace: string; variante?: Variante; created_at: string }[]
+      const enAttente = (searches ?? []) as { id: string; pace: string; variante?: Variante; choix_grilles?: string; created_at: string }[]
       // Pas de bot en temps limité pendant son défi du jour : rien ne doit l'en
       // faire sortir (enPleinDefi.ts, 19/10/2026). Sa recherche attend la fin.
       const enDefi = enAttente.some(search => search.pace === 'realtime') && await enPleinDefi(admin, user.id)
@@ -332,7 +333,8 @@ Deno.serve(async request => {
         const force = search.variante === 'chaine' && forceBot ? await forceDuProchainAdversaire(admin, user.id, forceBot) : undefined
         const bot = createBot(`${user.id}:${search.id}`, force === undefined ? forceBot : niveauDeLaForce(force), force)
         const pace = search.pace as Pace
-        const prepared = await prepareAtomicMatch(admin, user.id, bot.playerId, pace, null, bot, search.variante)
+        // Ses cases « Ombres » / « Définitions » valent aussi contre le remplaçant.
+        const prepared = await prepareAtomicMatch(admin, user.id, bot.playerId, pace, null, bot, search.variante, null, lireChoixDeGrilles(search.choix_grilles))
         const result = await atomicResult(admin.rpc('server_create_bot_match_atomic', {
           p_user_id: user.id,
           p_search_id: search.id,
@@ -577,7 +579,8 @@ Deno.serve(async request => {
         return json(409, { error: 'Tu as déjà joué tes parties à thème offertes.', code: 'PARTIES_OFFERTES_EPUISEES' })
       }
       const prepared = decision === 'accept' && invitation.status === 'pending'
-        ? await prepareAtomicMatch(admin, invitation.host_id, user.id, invitation.pace as Pace, invitation.id, null, invitation.variante, invitation.theme)
+        // Entre amis, la grille se tire dans les cases de celui qui invite.
+        ? await prepareAtomicMatch(admin, invitation.host_id, user.id, invitation.pace as Pace, invitation.id, null, invitation.variante, invitation.theme, lireChoixDeGrilles(invitation.choix_grilles))
         : null
       const result = await atomicResult(admin.rpc('server_respond_match_invitation_atomic', {
         p_invitation_id: invitation.id,
@@ -639,9 +642,16 @@ Deno.serve(async request => {
       // accepter. Une seule partie pour les deux (voir matchInvitations.ts).
       const dejaInvite = await invitationCroisee(admin, user.id, targetId, pace, variante, theme)
       if (dejaInvite) return await repondreInvitation(dejaInvite, 'accept') ?? json(200, await lobby())
-      const { data: invitation, error: invitationError } = await admin.from('server_match_invitations')
-        .insert({ host_id: user.id, guest_id: targetId, pace, variante, theme, expires_at: new Date(Date.now() + (pace === 'async' ? 7 * 86400000 : 120000)).toISOString() })
-        .select('id').single()
+      // Les cases « Ombres » / « Définitions » de celui qui invite ; un thème n'a que des définitions.
+      const choixGrilles = theme ? CHOIX_DU_SERVEUR_PAR_DEFAUT : lireChoixDeGrilles(body.choixGrilles)
+      const nouvelleInvitation = { host_id: user.id, guest_id: targetId, pace, variante, theme, expires_at: new Date(Date.now() + (pace === 'async' ? 7 * 86400000 : 120000)).toISOString() }
+      let { data: invitation, error: invitationError } = await admin.from('server_match_invitations')
+        .insert({ ...nouvelleInvitation, choix_grilles: choixGrilles }).select('id').single()
+      // Déployée avant la migration 20261213200000, la colonne n'existe pas encore (PGRST204) :
+      // l'invitation part sans les cases plutôt que pas du tout.
+      if ((invitationError as { code?: string } | null)?.code === 'PGRST204') {
+        ;({ data: invitation, error: invitationError } = await admin.from('server_match_invitations').insert(nouvelleInvitation).select('id').single())
+      }
       if (invitationError || !invitation) throw invitationError ?? new Error('Invitation non créée.')
       // Les deux invitations sont parties à la même milliseconde : aucune des
       // deux requêtes n'a vu l'autre avant d'insérer. Une seule accepte.
@@ -673,6 +683,9 @@ Deno.serve(async request => {
       // variante `chaine` : `server_matchmake_atomic` ne l'apparie qu'avec sa pareille.
       const variante = lireVariante(body.variante)
       const pace: Pace = variante !== 'chaine' && body.pace === 'async' ? 'async' : 'realtime'
+      // Les cases « Ombres » / « Définitions » (src/grillesOmbres.ts). Un client d'avant les
+      // ombres n'en envoie pas : définitions seules, il ne saurait pas montrer une ombre.
+      const choixGrilles = lireChoixDeGrilles(body.choixGrilles)
       if (action === 'search-cancel') {
         await admin.from('server_match_searches').delete().eq('user_id', user.id).eq('pace', pace)
         return json(200, { lobby: await lobby(), matchId: null })
@@ -685,7 +698,7 @@ Deno.serve(async request => {
       // lost reservation is retried silently instead of exposing a generic
       // disconnection to either player.
       for (let attempt = 0; attempt < 4 && !matchId; attempt += 1) {
-        const discovery = await atomicResult(admin.rpc('server_matchmake_atomic', {
+        const discovery = await appelerLaFile(admin, {
           p_user_id: user.id,
           p_pace: pace,
           p_candidate_id: null,
@@ -695,7 +708,8 @@ Deno.serve(async request => {
           p_turn_started_at: null,
           p_turn_ends_at: null,
           p_variante: variante,
-        }))
+          p_choix_grilles: choixGrilles,
+        })
 
         if (discovery.status === 'waiting') break
         // DÉJÀ EN PARTIE (20261104120000) : « Rejouer » arrive après sa naissance, on la
@@ -714,8 +728,11 @@ Deno.serve(async request => {
           continue
         }
 
-        const prepared = await prepareAtomicMatch(admin, discovery.opponentId, user.id, pace, null, null, variante)
-        const committed = await atomicResult(admin.rpc('server_matchmake_atomic', {
+        // La grille se tire dans ce que les deux joueurs ont coché en commun. La file ne les a
+        // réunis que si leurs cases se recoupent ; sans réponse lisible, définitions.
+        const choixEnCommun = choixCommun(lireChoixDeGrilles(discovery.choixGrilles), choixGrilles) ?? CHOIX_DU_SERVEUR_PAR_DEFAUT
+        const prepared = await prepareAtomicMatch(admin, discovery.opponentId, user.id, pace, null, null, variante, null, choixEnCommun)
+        const committed = await appelerLaFile(admin, {
           p_user_id: user.id,
           p_pace: pace,
           p_candidate_id: discovery.opponentId,
@@ -725,7 +742,8 @@ Deno.serve(async request => {
           p_turn_started_at: prepared.startedAt.toISOString(),
           p_turn_ends_at: prepared.endsAt.toISOString(),
           p_variante: variante,
-        }))
+          p_choix_grilles: choixGrilles,
+        })
 
         if (committed.status === 'matched' && committed.match) {
           const resolved = await resolveAtomicGridCollision(

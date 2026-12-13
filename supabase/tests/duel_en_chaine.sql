@@ -36,7 +36,7 @@ begin
   delete from public.server_match_searches;
 
   -- ── Les droits ────────────────────────────────────────────────────────────
-  if pg_catalog.has_function_privilege('authenticated', 'public.server_matchmake_atomic(uuid,text,uuid,uuid,text,jsonb,timestamptz,timestamptz,text)', 'execute') then
+  if pg_catalog.has_function_privilege('authenticated', 'public.server_matchmake_atomic(uuid,text,uuid,uuid,text,jsonb,timestamptz,timestamptz,text,text)', 'execute') then
     raise exception 'Seul match-api apparie';
   end if;
 

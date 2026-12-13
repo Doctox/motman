@@ -18,6 +18,7 @@ import { IconeMotManPlus } from './LogoMotManPlus'
 import { Link2 } from 'lucide-react'
 import type { RythmeChoisi } from '../matches'
 import { libelleDuRythme, rythmeDeLInvitation, SECONDES_DU_TOUR_DE_CHAINE } from '../game/chaineDuTour'
+import { ChoixDesGrilles } from './ChoixDesGrilles'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // L'ÉCRAN JOUER — trois onglets, une carte.
@@ -245,6 +246,9 @@ export function PlayPage({ identity, social, lobby, invite, cancelInvite, search
           annuler={() => void arreterRecherche(asyncSearching ? 'async' : 'realtime')}
         />
         : <>
+          {/* LES CASES « DÉFINITIONS » / « OMBRES » (13/12/2026) : au-dessus des deux cartes,
+              elles valent pour la partie normale comme pour En chaîne. */}
+          <ChoixDesGrilles />
           <section className="mm-play-card">
             <header>
               <span className="mm-play-card-icon" aria-hidden="true"><Trophy /></span>
@@ -327,6 +331,8 @@ export function PlayPage({ identity, social, lobby, invite, cancelInvite, search
           </p> : null}
           {/* Un thème se joue en règles normales : pas de choix « en chaîne » ici. */}
           <PaceChoice pace={friendPace} setPace={setFriendPace} label="Choisir le rythme de la partie entre amis" avecChaine={!themeAInviter} />
+          {/* Entre amis, la grille se tire dans les cases de celui qui invite. Un thème n'a que des définitions. */}
+          {themeAInviter ? null : <ChoixDesGrilles />}
         </section>
 
         <div className="mm-play-friends">
