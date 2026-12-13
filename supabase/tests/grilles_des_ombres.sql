@@ -47,6 +47,10 @@ begin
   if (select choix_grilles from public.server_match_searches where user_id = a) <> 'ombres' then
     raise exception 'La recherche doit garder ses cases';
   end if;
+  -- Dans une même transaction, now() donne la même heure à toutes les recherches, et la
+  -- file départage alors par identifiant, tiré au hasard : ce test échouait une fois sur
+  -- deux (CI du 13/12/2026). La recherche de A devient la plus ancienne, comme en vrai.
+  update public.server_match_searches set created_at = created_at - interval '5 seconds' where user_id = a;
 
   -- Sans choix (un client d'avant les ombres), ce sont les définitions seules.
   resultat := public.server_matchmake_atomic(b, 'realtime', null, null, null, null, null, null);
