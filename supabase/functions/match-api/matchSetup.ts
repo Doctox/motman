@@ -313,6 +313,8 @@ export type CreateMatchOptions = {
   marques?: Pick<State, 'calme' | 'themeChoisi'>
   /** Les cases « Ombres » / « Définitions » du joueur. Sans elles : définitions. */
   choixDeGrilles?: ChoixDeGrilles
+  /** Le défi des mardis et vendredis se joue En chaîne (semaine du défi, 13/12/2026). */
+  variante?: Variante
 }
 
 /** Le choix gardé dans l'état, seulement s'il ouvre aux ombres : sinon l'état reste celui d'avant. */
@@ -343,9 +345,11 @@ export async function createMatch(
   })
   const grid = forcedGrid ?? await chooseGrid(admin, selectionSeed, humanPlayerIds, undefined, undefined, options.choixDeGrilles)
   const startedAt = new Date(Date.now() + (pace === 'realtime' ? FIRST_TURN_READING_MS : READY_MS))
-  const endsAt = new Date(startedAt.getTime() + (options.marques?.calme ? TOUR_CALME_MS : pace === 'realtime' ? REALTIME_TURN_MS : ASYNC_TURN_MS))
   const calme = Boolean(options.marques?.calme)
-  const state = marquer(initialMatchState(grid, hostId, guestId, invitationId, bot, calme ? 'chaine' : 'classique', calme))
+  // Au calme, la partie suit la mécanique En chaîne sans chrono ; En chaîne, un tour de chaîne.
+  const variante: Variante = calme ? 'chaine' : options.variante ?? 'classique'
+  const endsAt = new Date(startedAt.getTime() + (calme ? TOUR_CALME_MS : variante === 'chaine' && pace === 'realtime' ? CHAINE_TOUR_MS : pace === 'realtime' ? REALTIME_TURN_MS : ASYNC_TURN_MS))
+  const state = marquer(initialMatchState(grid, hostId, guestId, invitationId, bot, variante, calme))
   const { data: insertedRow, error } = await admin.from('server_matches').insert({
     mode, pace, grid_id: grid.id, state, status: 'active', current_player_id: hostId,
     turn_number: 1, turn_started_at: startedAt.toISOString(), turn_ends_at: endsAt.toISOString(),

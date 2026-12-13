@@ -44,13 +44,29 @@ export function normalRotationGrids<T extends { dailyOnly?: boolean }>(grids: re
  * jour »). Il ne reste que les jours sans thème, pour ne pas laisser la ligne
  * vide.
  */
-export function dailyChallengeLabel(theme: string | null | undefined): string {
+export function dailyChallengeLabel(theme: string | null | undefined, regle: RegleDuJour | null = null): string {
+  if (regle === 'chaine') return 'Défi du jour En chaîne'
+  if (regle === 'ombres') return 'Défi du jour des ombres'
   return theme?.trim() ? 'Défi du jour à thème' : 'Défi du jour'
+}
+
+/**
+ * LA SEMAINE DU DÉFI (décidée le 13/12/2026) : lundi, jeudi et samedi un thème ;
+ * mardi et vendredi En chaîne, sur une grille normale (« les grilles à thème restent
+ * pour les thèmes ») ; mercredi et dimanche une grille des ombres. `null` : jour à thème.
+ */
+export type RegleDuJour = 'chaine' | 'ombres'
+
+export function regleDuJour(dateKey: string): RegleDuJour | null {
+  const jour = new Date(dayNumber(dateKey) * 86_400_000).getUTCDay()
+  if (jour === 2 || jour === 5) return 'chaine'
+  if (jour === 3 || jour === 0) return 'ombres'
+  return null
 }
 
 // ── Le calendrier ────────────────────────────────────────────────────────────
 
-export type DailyPlanEntry = { date: string; gridId: string; theme: string | null; difficulty: string }
+export type DailyPlanEntry = { date: string; gridId: string; theme: string | null; difficulty: string; regle?: RegleDuJour }
 
 export type DailyPlanOptions = {
   /** Grilles génériques jouables, triées. */
@@ -65,6 +81,10 @@ export type DailyPlanOptions = {
   pickWindow: number
   seedFromDate: (dateKey: string) => number
   minThemes?: number
+  /** La semaine du défi (`regleDuJour`). Sans elle, chaque jour reçoit un thème, comme avant. */
+  semaine?: boolean
+  /** Grilles des ombres jouables, triées : les jours des ombres. Aucune : ces jours-là restent à thème. */
+  ombresIds?: readonly string[]
 }
 
 export type DailyPlan = {
@@ -120,7 +140,8 @@ export function planDailyCalendar(options: DailyPlanOptions): DailyPlan {
   }
   const themes = [...grillesParTheme.keys()].sort()
   const rotation = themes.length >= minThemes
-  const connues = new Set([...genericIds, ...themedGrids.map(grille => grille.id)])
+  const ombresIds = options.ombresIds ?? []
+  const connues = new Set([...genericIds, ...ombresIds, ...themedGrids.map(grille => grille.id)])
 
   // Amorce : « dernier usage » de ce qui est déjà programmé, en index négatifs.
   const dernierUsageGrille = new Map<string, number>()
@@ -137,6 +158,18 @@ export function planDailyCalendar(options: DailyPlanOptions): DailyPlan {
 
   for (let offset = 0; offset < days; offset += 1) {
     const date = dateKeyFrom(depart + offset)
+
+    // La semaine du défi : En chaîne sur une grille normale, ou une grille des ombres,
+    // la moins récemment servie, dans la même fenêtre que les jours génériques.
+    const regle = rotation && options.semaine ? regleDuJour(date) : null
+    if (regle === 'chaine' || (regle === 'ombres' && ombresIds.length)) {
+      const classees = parAnciennete(regle === 'chaine' ? genericIds : ombresIds, dernierUsageGrille, alphabetique)
+      const fenetre = classees.slice(0, Math.min(pickWindow, classees.length))
+      const gridId = fenetre[seedFromDate(date) % fenetre.length]
+      dernierUsageGrille.set(gridId, offset)
+      generated.push({ date, gridId, theme: null, difficulty: 'normal', regle })
+      continue
+    }
 
     if (rotation) {
       const [theme] = parAnciennete(themes, dernierUsageTheme,
@@ -200,7 +233,7 @@ export function catalogThemeErrors(grids: readonly (GrilleThematique & { id: str
  * elles, valent pour tous les jours.
  */
 export function calendarThemeErrors(
-  entries: readonly { date: string; gridId: string; theme: string | null }[],
+  entries: readonly { date: string; gridId: string; theme: string | null; regle?: RegleDuJour }[],
   gridsById: ReadonlyMap<string, GrilleThematique>,
   depuis = '',
 ): string[] {
@@ -214,6 +247,10 @@ export function calendarThemeErrors(
     if (isDailyOnlyGrid(grille) && entry.theme !== grille.theme) {
       erreurs.push(`${entry.date} : grille à thème « ${entry.gridId} » servie sans son thème « ${grille.theme ?? '?'} »`)
     }
+    // La semaine du défi : un jour des ombres sert une grille des ombres, et elle seule.
+    if (entry.regle === 'ombres' && grille.ombres !== true) erreurs.push(`${entry.date} : jour des ombres sur « ${entry.gridId} », qui n'en est pas une`)
+    if (entry.regle !== 'ombres' && grille.ombres === true) erreurs.push(`${entry.date} : grille des ombres « ${entry.gridId} » servie hors d'un jour des ombres`)
+    if (entry.regle === 'chaine' && (entry.theme !== null || isDailyOnlyGrid(grille))) erreurs.push(`${entry.date} : jour En chaîne sur « ${entry.gridId} », qui n'est pas une grille normale`)
     const veille = entries[index - 1]
     if (entry.date >= depuis && entry.theme !== null && veille?.theme === entry.theme) {
       erreurs.push(`${entry.date} : même thème que la veille (« ${entry.theme} »)`)
@@ -238,12 +275,24 @@ export function themesByDate(entries: readonly { date: string; theme: string | n
 }
 
 /** Le contenu exact de `runtime.daily.themes.json`. */
-export function themesFilePayload(entries: readonly { date: string; theme: string | null }[]) {
+/** La règle des jours En chaîne et des ombres, par date (`regleDuJour`). */
+export function reglesByDate(entries: readonly { date: string; regle?: RegleDuJour }[]): Record<string, RegleDuJour> {
+  const table: Record<string, RegleDuJour> = {}
+  for (const entry of [...entries].sort((premier, second) => premier.date.localeCompare(second.date))) {
+    if (entry.regle) table[entry.date] = entry.regle
+  }
+  return table
+}
+
+export function themesFilePayload(entries: readonly { date: string; theme: string | null; regle?: RegleDuJour }[]) {
+  const regles = reglesByDate(entries)
   return {
     schema: 'motman-daily-themes',
     version: 1,
     _comment: 'Thèmes du défi du jour par date, SANS identifiant de grille : la seule partie du calendrier que le navigateur a le droit de lire. '
       + 'Écrit par scripts/build_daily_calendar.mjs à partir du calendrier ; check_daily_calendar.mjs vérifie que les deux concordent.',
     themes: themesByDate(entries),
+    // Les jours En chaîne et des ombres (semaine du défi, 13/12/2026). Absent tant qu'il n'y en a pas.
+    ...(Object.keys(regles).length ? { regles } : {}),
   }
 }

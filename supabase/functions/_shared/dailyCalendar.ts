@@ -17,6 +17,8 @@ type DailyCalendarDay = {
   gridId: string
   theme: string | null
   difficulty?: 'easy' | 'normal' | 'hard'
+  /** La semaine du défi (src/dailyThemes.ts, `regleDuJour`) : absent, un jour ordinaire. */
+  regle?: 'chaine' | 'ombres'
 }
 
 const days = ((calendarData as { days?: DailyCalendarDay[] }).days ?? [])
@@ -45,6 +47,11 @@ export function parisDateKey(instant: Date = new Date()): string {
  */
 export function dailyGridIdFor(dateKey: string): string | null {
   return byDate.get(dateKey)?.gridId ?? null
+}
+
+/** La règle du jour : `chaine` (le défi se joue En chaîne), `ombres`, ou `null`. */
+export function dailyRegleFor(dateKey: string): 'chaine' | 'ombres' | null {
+  return byDate.get(dateKey)?.regle ?? null
 }
 
 /** Le thème annoncé ce jour-là, ou `null` (jour générique ou non couvert). */

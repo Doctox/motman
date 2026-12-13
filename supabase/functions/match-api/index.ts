@@ -3,7 +3,7 @@ import { canUseHint, canUseReroll, hintCandidatesForRequest, indicesUtilises, to
 import { couperLaLecture, estUnGeste, versionConnue } from './lectureCoupee.ts'
 import { fnv1a } from '../../../src/hachage.ts'
 import { requiredAndroidUpdate } from '../_shared/clientVersion.ts'
-import { dailyGridIdFor, parisDateKey } from '../_shared/dailyCalendar.ts'
+import { dailyGridIdFor, dailyRegleFor, parisDateKey } from '../_shared/dailyCalendar.ts'
 import { createHttpResponder, logServerError } from '../_shared/http.ts'
 import { loadPublicProfiles } from '../_shared/publicProfiles.ts'
 import { enforceRateLimits, RateLimitExceededError } from '../_shared/rateLimit.ts'
@@ -520,7 +520,11 @@ Deno.serve(async request => {
         return json(409, { error: 'Défi du jour déjà joué : il revient demain.', code: 'DAILY_CLOSED' })
       }
       const skill = botSkillForLevel(await playerLevel(admin, user.id))
-      const bot = createBot(`${user.id}:daily:${dateKey}:${Date.now()}`, skill)
+      // Mardi et vendredi, le défi se joue En chaîne : le bot y règle sa force sur les
+      // résultats du joueur, comme le remplaçant d'une partie En chaîne.
+      const variante: Variante = dailyRegleFor(dateKey) === 'chaine' ? 'chaine' : 'classique'
+      const force = variante === 'chaine' ? await forceDuProchainAdversaire(admin, user.id, skill) : undefined
+      const bot = createBot(`${user.id}:daily:${dateKey}:${Date.now()}`, force === undefined ? skill : niveauDeLaForce(force), force)
       // DEUX DEMANDES À LA MÊME SECONDE (22/10/2026, code U7). Le contrôle
       // ci-dessus et la création se font en deux temps : deux demandes passaient
       // toutes les deux. La base refuse maintenant le second défi actif du jour
@@ -532,6 +536,7 @@ Deno.serve(async request => {
           isDaily: true,
           dailyDate: dateKey,
           forcedGridId: dailyGridIdFor(dateKey),
+          variante,
         })
       } catch (erreur) {
         if ((erreur as { code?: string } | null)?.code !== '23505') throw erreur

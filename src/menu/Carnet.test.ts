@@ -9,7 +9,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 // ─────────────────────────────────────────────────────────────────────────────
 
 vi.mock('../sensoryPreferences', () => ({ haptic: vi.fn(), playEffect: vi.fn(), motionReduced: () => true }))
-vi.mock('../dailyThemeSchedule', () => ({ dailyThemeFor: (jour: string) => jour === '2026-10-28' ? 'Mer & Marine' : null }))
+vi.mock('../dailyThemeSchedule', () => ({ dailyThemeFor: (jour: string) => jour === '2026-10-28' ? 'Mer & Marine' : null, dailyRegleFor: () => null }))
 
 import { DAILY_STORAGE_KEY, emptyDailyChallengeState } from '../dailyChallenge'
 import { loadPlayerProgress, savePlayerProgress, type PlayerTitle } from '../playerProgress'

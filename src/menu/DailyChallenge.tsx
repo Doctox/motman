@@ -7,8 +7,9 @@ import { StreakCalendar } from './StreakCalendar'
 import { dailyShareFromLeaderboard, loadDailyResume, loadDailyShare } from '../dailyShare'
 import { DailyShareButton } from './DailyShareButton'
 import { useDailyCountdown } from './useDailyCountdown'
-import { dailyThemeFor } from '../dailyThemeSchedule'
-import { dailyChallengeLabel } from '../dailyThemes'
+import { dailyRegleFor, dailyThemeFor } from '../dailyThemeSchedule'
+import { dailyChallengeLabel, type RegleDuJour } from '../dailyThemes'
+import { SECONDES_DU_TOUR_DE_CHAINE } from '../game/chaineDuTour'
 import { useDailyDateKey, useDailyLeaderboard } from './useDailyDay'
 import { SocialPortrait } from './MenuChrome'
 import { PseudoJoueur } from './PseudoJoueur'
@@ -62,9 +63,24 @@ export function useDailyChallenge() {
     // Thème du jour : null un jour sans thème. Lu dans la table des thèmes, PAS
     // dans le calendrier, qui porte les identifiants de grille.
     theme: dailyThemeFor(day),
+    // La semaine du défi (13/12/2026) : mardi et vendredi En chaîne, mercredi et dimanche les ombres.
+    regle: dailyRegleFor(day),
     status: dailyStatus(state, day) as DailyStatus,
     attempts: dailyAttempts(state, day),
   }
+}
+
+/** Le titre d'un jour sans thème, selon sa règle. */
+const TITRE_DE_LA_REGLE: Record<RegleDuJour | 'aucune', string> = {
+  chaine: 'En chaîne',
+  ombres: 'Tout en ombres',
+  aucune: 'Grille du jour',
+}
+
+/** La règle du jour, en une ligne, avant de se lancer. */
+const REGLE_EN_CLAIR: Record<RegleDuJour, string> = {
+  chaine: `${SECONDES_DU_TOUR_DE_CHAINE} s pour poser le plus de lettres · une erreur et ça passe`,
+  ombres: 'Des images en ombre · une reprend sa couleur à chaque tour',
 }
 
 function streakLabel(streak: number): string {
@@ -143,14 +159,14 @@ function decorDuTheme(theme: string | null): CSSProperties {
 export function DailyChallengeHero({ onPlay, onOpenRanking, discret = false }: { onPlay: () => void; onOpenRanking?: () => void; discret?: boolean }) {
   // La carte qui deviendra l'écran de partie (G10, 15/10/2026).
   const carteDuDefi = useRef<HTMLElement>(null)
-  const { day, status, streak, freezes, theme, state } = useDailyChallenge()
+  const { day, status, streak, freezes, theme, regle, state } = useDailyChallenge()
   const [avertir, setAvertir] = useState(false)
   const decor = useMemo(() => decorDuTheme(theme), [theme])
   // Le chapeau porte la phrase du produit (« Défi du jour à thème »), présente
   // dans la description Google et sur la page de présentation, et jusqu'ici
   // jamais répétée dans le jeu. Le NOM du thème, lui, monte en titre avant la
   // partie et ouvre la ligne de résultat après (propriétaire, 25/09/2026).
-  const libelle = dailyChallengeLabel(theme)
+  const libelle = dailyChallengeLabel(theme, regle)
   const pourLecteur = theme ? `, thème ${theme}` : ''
   const countdown = useDailyCountdown()
   // UN seul chargement du classement pour toute la carte : le rang, la note
@@ -226,8 +242,9 @@ export function DailyChallengeHero({ onPlay, onOpenRanking, discret = false }: {
     <section ref={carteDuDefi} data-partie-origine="defi" className={`mm-daily-hero a-un-motif${discret ? ' is-discret' : ''}`} style={decor}>
       <div className="mm-daily-hero-corner"><DailyStreakChip /></div>
       <small className="mm-daily-eyebrow">{libelle}</small>
-      <h2 className={`mm-daily-title${theme ? ' is-theme' : ''}`}>{theme ?? 'Grille du jour'}</h2>
+      <h2 className={`mm-daily-title${theme ? ' is-theme' : ''}`}>{theme ?? TITRE_DE_LA_REGLE[regle ?? 'aucune']}</h2>
       <SemaineDuDefi state={state} day={day} />
+      {regle ? <p className="mm-daily-note mm-daily-regle">{REGLE_EN_CLAIR[regle]}</p> : null}
       {/* Combien l'ont déjà relevé (11/10/2026) : seulement quand le classement
           du jour est là — hors ligne, on ne promet pas « le premier ». */}
       {classement.day === day ? <p className="mm-daily-note mm-daily-invite">{phraseDesJoueursDuJour(classement.total)}</p> : null}

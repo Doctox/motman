@@ -102,7 +102,9 @@ const playable = catalog.grids
 
 // Les grilles à thème sont RÉSERVÉES au défi du jour et n'y sortent qu'avec leur
 // thème : elles ne se mêlent jamais au tirage générique.
-const genericIds = playable.filter(grid => !themes.isDailyOnlyGrid(grid)).map(grid => grid.id).sort()
+// Les grilles des ombres (13/12/2026) ne sortent qu'aux jours des ombres : ni générique, ni En chaîne.
+const genericIds = playable.filter(grid => !themes.isDailyOnlyGrid(grid) && grid.ombres !== true).map(grid => grid.id).sort()
+const ombresIds = playable.filter(grid => grid.ombres === true && !themes.isDailyOnlyGrid(grid)).map(grid => grid.id).sort()
 const themedGrids = playable
   .filter(grid => themes.isDailyOnlyGrid(grid) && typeof grid.theme === 'string' && grid.theme.trim() !== '')
   .map(grid => ({ id: grid.id, theme: grid.theme }))
@@ -129,16 +131,19 @@ const preserved = (existing.days ?? [])
   // ont déjà vu. (Les thèmes factices d'avant septembre 2026 ont été effacés une
   // fois pour toutes, et plus rien ne peut en réintroduire : les contrôles
   // refusent tout thème qu'une grille ne porte pas.)
-  .map(entry => ({ date: entry.date, gridId: entry.gridId, theme: entry.theme ?? null, difficulty: entry.difficulty ?? 'normal' }))
+  .map(entry => ({ date: entry.date, gridId: entry.gridId, theme: entry.theme ?? null, difficulty: entry.difficulty ?? 'normal', ...(entry.regle ? { regle: entry.regle } : {}) }))
 
 // La programmation elle-même : `planDailyCalendar` (src/dailyThemes.ts). Sans
 // thèmes prêts en nombre suffisant, elle rejoue exactement l'algorithme
 // générique d'origine.
+// LA SEMAINE DU DÉFI (13/12/2026) : mardi et vendredi En chaîne, mercredi et dimanche
+// les ombres (src/dailyThemes.ts, `regleDuJour`). Sans grille des ombres, ces deux
+// jours-là restent à thème.
 const plan = themes.planDailyCalendar({
-  genericIds, themedGrids, preserved, from, days, pickWindow: PICK_WINDOW, seedFromDate,
+  genericIds, themedGrids, preserved, from, days, pickWindow: PICK_WINDOW, seedFromDate, semaine: true, ombresIds,
 })
 const resumeThemes = plan.rotation
-  ? `rotation de ${plan.themes.length} thèmes`
+  ? `rotation de ${plan.themes.length} thèmes, semaine du défi (${ombresIds.length} grilles des ombres)`
   : `${plan.themes.length} thème(s) prêt(s) sur ${themes.MIN_THEMES_FOR_ROTATION} requis, calendrier générique`
 
 // Contrôles de la répartition produite.
