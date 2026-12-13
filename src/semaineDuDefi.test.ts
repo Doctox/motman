@@ -76,6 +76,14 @@ describe('le calendrier de la semaine', () => {
     expect(calendarThemeErrors([{ date: '2026-12-15', gridId: 'animaux-1', theme: 'Animaux', regle: 'chaine' }], catalogue)).toHaveLength(1)
   })
 
+  it('les jours En chaîne ne prennent que les grilles permises (sans les mots montrés en vidéo)', () => {
+    const permises = GENERIQUES.slice(0, 3)
+    const { entries } = planDailyCalendar({ genericIds: GENERIQUES, chaineIds: permises, themedGrids: THEMES, preserved: [], from: '2026-12-14', days: 56, pickWindow: 8, seedFromDate, semaine: true, ombresIds: OMBRES })
+    const enChaine = entries.filter(entree => entree.regle === 'chaine')
+    expect(enChaine.length).toBe(16)
+    expect(enChaine.every(entree => permises.includes(entree.gridId))).toBe(true)
+  })
+
   it('sans la semaine, rien ne change : chaque jour reste à thème', () => {
     const { entries } = planDailyCalendar({ genericIds: GENERIQUES, themedGrids: THEMES, preserved: [], from: '2026-12-14', days: 14, pickWindow: 8, seedFromDate })
     expect(entries.every(entree => entree.regle === undefined && entree.theme !== null)).toBe(true)

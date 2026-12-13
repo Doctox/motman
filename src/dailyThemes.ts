@@ -85,6 +85,8 @@ export type DailyPlanOptions = {
   semaine?: boolean
   /** Grilles des ombres jouables, triées : les jours des ombres. Aucune : ces jours-là restent à thème. */
   ombresIds?: readonly string[]
+  /** Grilles normales permises les jours En chaîne (sans les mots montrés en vidéo). Par défaut : `genericIds`. */
+  chaineIds?: readonly string[]
 }
 
 export type DailyPlan = {
@@ -163,7 +165,8 @@ export function planDailyCalendar(options: DailyPlanOptions): DailyPlan {
     // la moins récemment servie, dans la même fenêtre que les jours génériques.
     const regle = rotation && options.semaine ? regleDuJour(date) : null
     if (regle === 'chaine' || (regle === 'ombres' && ombresIds.length)) {
-      const classees = parAnciennete(regle === 'chaine' ? genericIds : ombresIds, dernierUsageGrille, alphabetique)
+      const permises = regle === 'chaine' ? (options.chaineIds?.length ? options.chaineIds : genericIds) : ombresIds
+      const classees = parAnciennete(permises, dernierUsageGrille, alphabetique)
       const fenetre = classees.slice(0, Math.min(pickWindow, classees.length))
       const gridId = fenetre[seedFromDate(date) % fenetre.length]
       dernierUsageGrille.set(gridId, offset)

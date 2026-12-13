@@ -20,7 +20,7 @@
 import { createBotPersona, forceApresLaDernierePartie, type BotSkill } from '../../../src/botOpponents.ts'
 import { toutesLesLignes } from '../_shared/lectures.ts'
 import { normalRotationGrids } from '../../../src/dailyThemes.ts'
-import { CHOIX_DU_SERVEUR_PAR_DEFAUT, grillesPourLeChoix, type ChoixDeGrilles } from '../../../src/grillesOmbres.ts'
+import { CHOIX_DU_SERVEUR_PAR_DEFAUT, grillesPourLeChoix, typeTire, type ChoixDeGrilles, type TypeDeGrille } from '../../../src/grillesOmbres.ts'
 import { fnv1a } from '../../../src/hachage.ts'
 import { RECENT_GRID_AVOIDANCE_LIMIT, selectGridForPlayers, shouldYieldActiveGridClaim } from '../../../src/gridSelection.ts'
 import type { AdminClient } from '../_shared/supabaseClients.ts'
@@ -188,14 +188,34 @@ export async function chooseGrid(
   // 22/10/2026 : lue PAR PAGES. Supabase coupe toute réponse à 1 000 lignes sans
   // le dire : passé ce nombre, les grilles rangées après la 1 000e ne seraient
   // jamais sorties, et « la moins jouée d'abord » ne les aurait pas vues.
+  //
+  // 13/12/2026 : avec les 243 grilles des ombres, la lecture passait 300 Ko (305 Ko pour
+  // 961 grilles). Le TYPE de grille est tiré avant la lecture, et seule la part de ce type
+  // est lue : une partie à définitions lit ~255 Ko, une partie des ombres ~50 Ko, et les
+  // grilles des ombres à venir n'alourdissent plus les parties à définitions.
+  const lire = (type?: TypeDeGrille) => toutesLesLignes((de, a) => {
+    // `*` et non une liste : la colonne `ombres` arrive par une migration (13/12/2026).
+    // La vue reste étroite (identifiant, drapeaux, réponses), `*` n'apporte rien de lourd.
+    const requete = admin.from('server_grid_selection').select('*').eq('active', true)
+    const filtree = theme ? requete.eq('daily_only', true).eq('theme', theme) : requete.eq('daily_only', false)
+    return (type ? filtree.eq('ombres', type === 'ombres') : filtree).order('id').range(de, a)
+  })
+  const lireLeTirage = async (): Promise<GridSelectionRow[]> => {
+    if (theme) return await lire()
+    const type = typeTire(choix, fnv1a(`${seed}:type`))
+    try {
+      const lignes = await lire(type)
+      // Le type tiré n'a aucune grille (pas encore d'ombres au catalogue) : l'autre type.
+      return lignes.length ? lignes : await lire(type === 'ombres' ? 'definitions' : 'ombres')
+    } catch (erreur) {
+      // Déployée avant la migration 20261213200000, la colonne `ombres` n'existe pas (42703) :
+      // tout lire, comme avant. `grillesPourLeChoix`, plus bas, fait alors le tri.
+      if ((erreur as { code?: string } | null)?.code === '42703') return await lire()
+      throw erreur
+    }
+  }
   const [selectionRows, histories, activeMatches] = await Promise.all([
-    toutesLesLignes((de, a) => {
-      // `*` et non une liste : la colonne `ombres` arrive par une migration (13/12/2026). Si
-      // la fonction est déployée avant elle, nommer la colonne ferait échouer TOUT tirage ;
-      // la vue reste étroite (identifiant, drapeaux, réponses), `*` n'apporte rien de lourd.
-      const requete = admin.from('server_grid_selection').select('*').eq('active', true)
-      return (theme ? requete.eq('daily_only', true).eq('theme', theme) : requete.eq('daily_only', false)).order('id').range(de, a)
-    }),
+    lireLeTirage(),
     historiquesJoueurs(admin, playerIds),
     activeMatchesForPlayers(admin, playerIds, excludedMatchId),
   ])

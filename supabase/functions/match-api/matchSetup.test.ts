@@ -135,7 +135,7 @@ Deno.test('la difficulté affichée suit la force du bot, et vaut « normal » s
  * toujours la première grille et les bancs d'essai ci-dessous ne vérifieraient
  * plus rien.
  */
-function baseCatalogue(grilles: CatalogGrid[]): AdminClient {
+function baseCatalogue(grilles: CatalogGrid[], lectures: { lignes: number } = { lignes: 0 }, sansColonneOmbres = false): AdminClient {
   const resultat = (donnees: (filtres: Record<string, unknown>) => unknown) => {
     const filtres: Record<string, unknown> = {}
     const chainable: Record<string, unknown> = {}
@@ -146,7 +146,9 @@ function baseCatalogue(grilles: CatalogGrid[]): AdminClient {
       filtres[colonne] = valeur
       return chainable
     }
-    const resoudre = () => ({ data: donnees(filtres), error: null })
+    const resoudre = () => sansColonneOmbres && 'ombres' in filtres
+      ? { data: null, error: { code: '42703', message: 'column server_grid_selection.ombres does not exist' } }
+      : { data: donnees(filtres), error: null }
     chainable.maybeSingle = () => Promise.resolve(resoudre())
     chainable.single = () => Promise.resolve(resoudre())
     chainable.then = (suite: (v: unknown) => unknown) => suite(resoudre())
@@ -155,12 +157,18 @@ function baseCatalogue(grilles: CatalogGrid[]): AdminClient {
   return {
     from: (table: string) => {
       if (table === 'server_grid_selection') {
-        return resultat(() => grilles.map(grille => ({
-          id: grille.id,
-          daily_only: grille.dailyOnly === true,
-          ombres: grille.ombres === true,
-          words: grille.words.map(mot => ({ answer: mot.answer })),
-        })))
+        return resultat(filtres => {
+          const lignes = grilles
+            .filter(grille => !('ombres' in filtres) || (grille.ombres === true) === filtres.ombres)
+            .map(grille => ({
+              id: grille.id,
+              daily_only: grille.dailyOnly === true,
+              ombres: grille.ombres === true,
+              words: grille.words.map(mot => ({ answer: mot.answer })),
+            }))
+          lectures.lignes += lignes.length
+          return lignes
+        })
       }
       if (table === 'server_grid_catalog') {
         return resultat(filtres => {
@@ -230,6 +238,26 @@ Deno.test('« Ombres » seules : que des grilles des ombres', async () => {
 Deno.test('« Ombres » seules sans aucune grille des ombres : la partie a quand même une grille', async () => {
   const servies = await idsServis(catalogueAvecOmbres(0), 'ombres', 20)
   verifie(servies.every(id => id.startsWith('grille-')), 'le repli doit servir une grille à définitions')
+})
+
+Deno.test('le tirage ne lit que le type de grille tiré', async () => {
+  // 13/12/2026 : la lecture du tirage passait 300 Ko avec les grilles des ombres.
+  const lectures = { lignes: 0 }
+  const grilles = [
+    ...['MOTIFS', 'TAPIRS', 'CASTOR', 'MOUTON'].map((reponse, k) => grilleNommee(`grille-${k + 1}`, reponse)),
+    ...['GIRAFE', 'FUSEES', 'ANANAS'].map((reponse, k) => ({ ...grilleNommee(`ombres-${k + 1}`, reponse), ombres: true as const })),
+  ]
+  await chooseGrid(baseCatalogue(grilles, lectures), 'graine', [HOTE], undefined, undefined, 'definitions')
+  verifie(lectures.lignes === 4, `une partie à définitions a lu ${lectures.lignes} lignes au lieu de 4`)
+  lectures.lignes = 0
+  await chooseGrid(baseCatalogue(grilles, lectures), 'graine', [HOTE], undefined, undefined, 'ombres')
+  verifie(lectures.lignes === 3, `une partie des ombres a lu ${lectures.lignes} lignes au lieu de 3`)
+})
+
+Deno.test('avant la migration (colonne « ombres » absente), le tirage lit tout et sert une grille à définitions', async () => {
+  const grilles = ['MOTIFS', 'TAPIRS'].map((reponse, k) => grilleNommee(`grille-${k + 1}`, reponse))
+  const servie = await chooseGrid(baseCatalogue(grilles, { lignes: 0 }, true), 'graine', [HOTE], undefined, undefined, 'les-deux')
+  verifie(servie.id.startsWith('grille-'), 'le tirage aurait dû se replier sur la lecture complète')
 })
 
 Deno.test('les deux cases cochées : environ 40 % de grilles des ombres', async () => {

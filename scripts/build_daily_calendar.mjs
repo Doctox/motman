@@ -104,7 +104,22 @@ const playable = catalog.grids
 // thème : elles ne se mêlent jamais au tirage générique.
 // Les grilles des ombres (13/12/2026) ne sortent qu'aux jours des ombres : ni générique, ni En chaîne.
 const genericIds = playable.filter(grid => !themes.isDailyOnlyGrid(grid) && grid.ombres !== true).map(grid => grid.id).sort()
-const ombresIds = playable.filter(grid => grid.ombres === true && !themes.isDailyOnlyGrid(grid)).map(grid => grid.id).sort()
+
+// LES MOTS MONTRÉS EN VIDÉO (13/12/2026). Une vidéo du Community Manager montre une
+// ombre et sa réponse : le défi En chaîne et le défi des ombres, choisis d'avance et
+// les mêmes pour tous, ne prennent aucune grille qui contient l'un de ces mots. La
+// liste est `pris.txt`, dans les outils du Community Manager, hors du dépôt : un mot
+// par ligne, au singulier, le pluriel en S ou X écarté avec lui. Sans la liste
+// (CI, autre machine), rien n'est écarté et le résumé le dit.
+const CHEMIN_DES_MOTS_PRIS = argument('mots-pris', process.env.MOTMAN_MOTS_PRIS
+  ?? path.resolve(process.cwd(), '..', 'MotMan Contexte', 'Medias reseaux', 'outils', 'choix-des-mots', 'pris.txt'))
+const motsPris = fs.existsSync(CHEMIN_DES_MOTS_PRIS)
+  ? new Set(fs.readFileSync(CHEMIN_DES_MOTS_PRIS, 'utf8').split(/\r?\n/).map(ligne => ligne.replace(/#.*/, '').trim().toUpperCase()).filter(Boolean))
+  : null
+const estPris = mot => Boolean(motsPris && (motsPris.has(mot) || motsPris.has(mot.replace(/[SX]$/, ''))))
+const sansMotPris = grid => !grid.words.some(word => estPris(word.answer))
+const chaineIds = playable.filter(grid => !themes.isDailyOnlyGrid(grid) && grid.ombres !== true && sansMotPris(grid)).map(grid => grid.id).sort()
+const ombresIds = playable.filter(grid => grid.ombres === true && !themes.isDailyOnlyGrid(grid) && sansMotPris(grid)).map(grid => grid.id).sort()
 const themedGrids = playable
   .filter(grid => themes.isDailyOnlyGrid(grid) && typeof grid.theme === 'string' && grid.theme.trim() !== '')
   .map(grid => ({ id: grid.id, theme: grid.theme }))
@@ -140,10 +155,11 @@ const preserved = (existing.days ?? [])
 // les ombres (src/dailyThemes.ts, `regleDuJour`). Sans grille des ombres, ces deux
 // jours-là restent à thème.
 const plan = themes.planDailyCalendar({
-  genericIds, themedGrids, preserved, from, days, pickWindow: PICK_WINDOW, seedFromDate, semaine: true, ombresIds,
+  genericIds, themedGrids, preserved, from, days, pickWindow: PICK_WINDOW, seedFromDate, semaine: true, ombresIds, chaineIds,
 })
 const resumeThemes = plan.rotation
-  ? `rotation de ${plan.themes.length} thèmes, semaine du défi (${ombresIds.length} grilles des ombres)`
+  ? `rotation de ${plan.themes.length} thèmes, semaine du défi (${chaineIds.length} grilles En chaîne, ${ombresIds.length} grilles des ombres, `
+    + (motsPris ? `${motsPris.size} mots de vidéo écartés)` : 'mots de vidéo NON écartés : pris.txt introuvable)')
   : `${plan.themes.length} thème(s) prêt(s) sur ${themes.MIN_THEMES_FOR_ROTATION} requis, calendrier générique`
 
 // Contrôles de la répartition produite.

@@ -105,14 +105,21 @@ if (catalogueReel) {
   // La même projection que la vue `server_grid_selection` que lit `chooseGrid`
   // (migration 20260918060000), telle que PostgREST la renvoie en JSON — sans
   // les grilles à thème, que la requête écarte depuis le 13/10/2026.
+  //
+  // 13/12/2026 : le tirage ne lit plus que les grilles du TYPE tiré (définitions ou ombres,
+  // `chooseGrid` dans matchSetup.ts), colonne `ombres` comprise. On mesure les deux lectures
+  // et l'on garde la plus lourde : sans ce découpage, les 243 grilles des ombres auraient
+  // porté la lecture à 305 Ko.
   const grilles = JSON.parse(readFileSync(catalogueReel.chemin, 'utf8')).grids
     .filter(grille => grille.dailyOnly !== true)
-  const tirage = grilles.map(grille => ({
+  const lecture = ombres => JSON.stringify(grilles.filter(grille => (grille.ombres === true) === ombres).map(grille => ({
     id: grille.id,
     daily_only: grille.dailyOnly === true,
+    ombres: grille.ombres === true,
     words: grille.words.map(mot => ({ answer: mot.answer })),
-  }))
-  assertBudget('Tirage d’une partie (server_grid_selection)', JSON.stringify(tirage).length, limits.tirageParPartie)
+  }))).length
+  assertBudget('Tirage d’une partie à définitions (server_grid_selection)', lecture(false), limits.tirageParPartie)
+  assertBudget('Tirage d’une partie des ombres (server_grid_selection)', lecture(true), limits.tirageParPartie)
 }
 const runtimePolicyPath = resolve('src/data/runtime.catalog-policy.json')
 assertBudget('Politique runtime', statSync(runtimePolicyPath).size, limits.runtimePolicy)
