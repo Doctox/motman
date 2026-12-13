@@ -185,10 +185,8 @@ html[data-motion="off"] .mm-nouveaute > button > svg { transition: none; }
   55% { transform: scale(1.14); }
   100% { filter: brightness(1); transform: scale(1); }
 }
-/* Animations coupées : l'idée se lit quand même, deux ombres et deux dessins. */
+/* Animations coupées dans les réglages du jeu (c'est MotMan qui décide, pas
+   l'appareil : voir sensoryPreferences.test.ts) : l'idée se lit quand même,
+   deux ombres et deux dessins. */
 html[data-motion="off"] .mm-apercu-ombres img { animation: none; }
 html[data-motion="off"] .mm-apercu-ombres > span:nth-child(even) img { filter: none; }
-@media (prefers-reduced-motion: reduce) {
-  .mm-apercu-ombres img { animation: none; }
-  .mm-apercu-ombres > span:nth-child(even) img { filter: none; }
-}
