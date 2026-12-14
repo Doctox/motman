@@ -1,5 +1,6 @@
 import { expect, request as playwrightRequest, test, type APIRequestContext, type Browser, type Page } from '@playwright/test'
 import { randomUUID } from 'node:crypto'
+import { lireCatalogueRuntime } from '../../scripts/lib/catalogue.mjs'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // LES GRILLES DES OMBRES, SUR LE VRAI CHEMIN (13/12/2026).
@@ -14,6 +15,11 @@ import { randomUUID } from 'node:crypto'
 // La règle (20 % par tour, l'ordre, la clé) est tenue par matchOmbres.test.ts ;
 // le calque lui-même, par src/calqueDeCouleur.test.ts.
 // ─────────────────────────────────────────────────────────────────────────────
+
+// En CI, ce parcours tourne sur la fixture de tests/fixtures, qui n'a aucune grille
+// des ombres (et n'en aura pas : une vraie grille y publierait ses réponses). Il se
+// saute alors en le disant ; il tourne sur le vrai catalogue, en local.
+const AVEC_OMBRES = (lireCatalogueRuntime().catalogue as { grids: Array<{ ombres?: boolean }> }).grids.some(grille => grille.ombres === true)
 
 const SERVEUR_TEST = `http://127.0.0.1:${process.env.MOTMAN_E2E_PORT ?? '4175'}`
 
@@ -62,6 +68,7 @@ async function images(page: Page): Promise<string[]> {
 }
 
 test('une grille des ombres : chaque tour, une image de plus se remplit, et la couleur monte', async ({ browser }) => {
+  test.skip(!AVEC_OMBRES, 'le catalogue de test n’a aucune grille des ombres')
   test.setTimeout(150_000)
   const a = identite('Ombres A')
   const b = identite('Ombres B')
