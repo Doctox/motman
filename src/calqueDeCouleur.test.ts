@@ -100,11 +100,15 @@ describe('les dessins des grilles des ombres', () => {
   })
 
   it('une image à demi remplie part avec son ombre, son calque et sa part', () => {
-    const [asset, reponse] = dessins[0]
+    // Un dessin écrit ici : en CI, le catalogue est une fixture sans grille des ombres.
+    const asset = `data:image/svg+xml;utf8,${encodeURIComponent(dessin('<circle fill="#f5b400" cx="18" cy="26" r="6"/><rect fill="#ff0000" x="10" y="2" width="16" height="4"/>'))}`
+    const reponse = 'SOLEIL'
     const image = publicClueImage({ asset, alt: 'un objet' }, reponse, true, 40)
     expect(image?.asset).toBe(dessinEnOmbre(asset, reponse))
     expect(image?.couleur).toBe(dessinEnPartie(asset, reponse, 40))
     expect(image?.remplissage).toBe(40)
+    expect(decoder(image?.couleur ?? '')).toContain('<circle')
+    expect(decoder(image?.couleur ?? '')).not.toContain('<rect fill="#ff0000"')
     expect(publicClueImage({ asset, alt: 'un objet' }, reponse, true, 0)?.couleur).toBeUndefined()
   })
 })
