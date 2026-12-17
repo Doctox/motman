@@ -143,6 +143,15 @@
       "tags": ["sorciere", "fantastique", "halloween"]
     },
     {
+      "id": "pere-noel",
+      "name": "Père Noël",
+      "kind": "human",
+      "asset": "/assets/avatars/pere-noel.webp",
+      "availability": "epicerie",
+      "pricePlumes": 1400,
+      "tags": ["noel", "hiver", "fete"]
+    },
+    {
       "id": "celeste",
       "name": "Chouette",
       "kind": "animal",

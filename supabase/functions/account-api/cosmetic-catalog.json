@@ -138,6 +138,15 @@
     },
     {
       "kind": "avatar",
+      "id": "pere-noel",
+      "name": "Père Noël",
+      "rarity": "commun",
+      "pricePlumes": 1400,
+      "availability": "epicerie",
+      "asset": "/assets/avatars/pere-noel.webp"
+    },
+    {
+      "kind": "avatar",
       "id": "celeste",
       "name": "Chouette",
       "rarity": "singulier",
@@ -660,6 +669,15 @@
     },
     {
       "kind": "frame",
+      "id": "cadre-houx",
+      "name": "Houx de Noël",
+      "rarity": "exceptionnel",
+      "pricePlumes": 5400,
+      "availability": "epicerie",
+      "asset": "/assets/frames/cadre-houx.webp"
+    },
+    {
+      "kind": "frame",
       "id": "cadre-givre",
       "name": "Givre",
       "rarity": "exceptionnel",
@@ -786,6 +804,15 @@
     },
     {
       "kind": "animation",
+      "id": "flocons",
+      "name": "Flocons",
+      "rarity": "commun",
+      "pricePlumes": 1300,
+      "availability": "epicerie",
+      "asset": "/assets/animations/lab/flocons.png"
+    },
+    {
+      "kind": "animation",
       "id": "souffle",
       "name": "Souffle",
       "rarity": "commun",
@@ -885,6 +912,15 @@
     },
     {
       "kind": "animation",
+      "id": "etoiles-filantes",
+      "name": "Étoiles filantes",
+      "rarity": "rare",
+      "pricePlumes": 2650,
+      "availability": "epicerie",
+      "asset": "/assets/animations/lab/etoiles-filantes.png"
+    },
+    {
+      "kind": "animation",
       "id": "lune-vagabonde",
       "name": "Lune vagabonde",
       "rarity": "rare",
@@ -900,6 +936,15 @@
       "pricePlumes": 2700,
       "availability": "epicerie",
       "asset": "/assets/animations/lab/rouge-gorge.png"
+    },
+    {
+      "kind": "animation",
+      "id": "feu-artifice",
+      "name": "Feu d’artifice",
+      "rarity": "rare",
+      "pricePlumes": 2750,
+      "availability": "epicerie",
+      "asset": "/assets/animations/lab/feu-artifice.png"
     },
     {
       "kind": "animation",
